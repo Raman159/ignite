@@ -1,0 +1,133 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { controllerInput1 as registration } from "../src/auth/schema.js";
+import {
+  account,
+  create,
+  lookup,
+  update,
+} from "../src/modules/influencers/influencers.schema.js";
+import { fetchInfluencer } from "../src/modules/influencers/influencers.providers.js";
+import { canUse } from "../src/utils/domain.js";
+test("exact public account roles: Company and UGC Creator only", () => {
+  const input = {
+    name: "Example",
+    email: "a@example.com",
+    password: "password123",
+  };
+  for (const role of ["company", "ugc_creator"])
+    assert.equal(registration.parse({ ...input, role }).role, role);
+  for (const role of ["brand", "creator", "influencer", "admin", "super_admin"])
+    assert.equal(registration.safeParse({ ...input, role }).success, false);
+  assert.equal(
+    canUse({
+      role: "influencer",
+      active: 1,
+      email_verified_at: "now",
+      approved_at: "now",
+    }),
+    false,
+  );
+});
+test("manual profile and social validation", () => {
+  assert.equal(create.parse({ name: "Example" }).name, "Example");
+  assert.equal(
+    account.parse({ provider: "youtube", handle: "@EXAMPLE", followers: "0" })
+      .handle,
+    "example",
+  );
+  assert.equal(
+    account.parse({ provider: "youtube", handle: "example" }).followers,
+    null,
+  );
+  assert.equal(
+    account.safeParse({
+      provider: "youtube",
+      profile_url: "javascript:alert(1)",
+    }).success,
+    false,
+  );
+  assert.equal(
+    account.safeParse({
+      provider: "youtube",
+      handle: "example",
+      followers: "-3",
+    }).success,
+    false,
+  );
+  assert.equal(
+    lookup.safeParse({ provider: "instagram", identifier: "x){id}" }).success,
+    false,
+  );
+  assert.deepEqual(update.parse({ active: false }), { active: false });
+});
+test("directory provider lookups use official endpoints and preserve unknown metrics", async (t) => {
+  const prev = globalThis.fetch;
+  const old = { ...process.env };
+  t.after(() => {
+    globalThis.fetch = prev;
+    for (const k of [
+      "YOUTUBE_API_KEY",
+      "META_DIRECTORY_ACCESS_TOKEN",
+      "META_DIRECTORY_IG_USER_ID",
+      "TIKTOK_DIRECTORY_ACCESS_TOKEN",
+    ]) {
+      if (old[k] === undefined) delete process.env[k];
+      else process.env[k] = old[k];
+    }
+  });
+  process.env.YOUTUBE_API_KEY = "test-key";
+  process.env.META_DIRECTORY_ACCESS_TOKEN = "test-token";
+  process.env.META_DIRECTORY_IG_USER_ID = "123";
+  process.env.TIKTOK_DIRECTORY_ACCESS_TOKEN = "consented-token";
+  globalThis.fetch = async (url, opts) => {
+    const u = new URL(url);
+    let body;
+    if (u.hostname === "www.googleapis.com") {
+      assert.equal(u.searchParams.get("forHandle"), "sample");
+      body = {
+        items: [
+          {
+            id: "UC1234567890123456789012",
+            snippet: { title: "Sample", customUrl: "@sample" },
+            statistics: { hiddenSubscriberCount: true },
+          },
+        ],
+      };
+    } else if (u.hostname === "graph.facebook.com") {
+      assert.equal(opts.headers.Authorization, "Bearer test-token");
+      body = u.searchParams.get("fields").startsWith("business_discovery")
+        ? {
+            business_discovery: {
+              id: "22",
+              username: "sample",
+              name: "Sample",
+              followers_count: 42,
+            },
+          }
+        : { id: "12", name: "Sample", username: "sample", followers_count: 0 };
+    } else {
+      assert.equal(u.hostname, "open.tiktokapis.com");
+      assert.equal(opts.headers.Authorization, "Bearer consented-token");
+      body = {
+        data: {
+          user: {
+            open_id: "id",
+            username: "sample",
+            display_name: "Sample",
+            follower_count: 12,
+          },
+        },
+        error: { code: "ok" },
+      };
+    }
+    return new Response(JSON.stringify(body), { status: 200 });
+  };
+  assert.equal((await fetchInfluencer("youtube", "@sample")).followers, null);
+  assert.equal((await fetchInfluencer("facebook", "sample")).followers, "0");
+  assert.equal((await fetchInfluencer("instagram", "sample")).followers, "42");
+  assert.equal((await fetchInfluencer("tiktok", "sample")).followers, "12");
+  await assert.rejects(fetchInfluencer("tiktok", "other"), /does not match/);
+  delete process.env.TIKTOK_DIRECTORY_ACCESS_TOKEN;
+  await assert.rejects(fetchInfluencer("tiktok", "sample"), /requires consent/);
+});

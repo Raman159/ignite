@@ -1,0 +1,23 @@
+import { z } from 'zod';
+import { text, password } from '../shared/http.js';
+const email = z.string().trim().email().max(254).transform(s => s.toLowerCase());
+export const controllerInput1 = z.object({
+  name: text(160),
+  email,
+  password,
+  role: z.enum(['company', 'ugc_creator'])
+});
+export const controllerInput2 = z.object({
+  email,
+  password: z.string().max(72).refine(s => Buffer.byteLength(s) <= 72)
+});
+export const controllerInput3 = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/)
+});
+export const controllerInput4 = z.object({
+  email
+});
+export const controllerInput5 = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/),
+  password
+});

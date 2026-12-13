@@ -1,0 +1,18 @@
+import { rows, one } from '../config/database.js';
+export const controllerQuery1 = (args = [], db) => rows('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)', args, db);
+export const controllerQuery2 = (args = [], db) => one('SELECT * FROM users WHERE id=?', args, db);
+export const controllerQuery3 = (args = [], db) => one('SELECT * FROM users WHERE email=?', args, db);
+export const controllerQuery4 = (args = [], db) => rows('DELETE FROM sessions WHERE id=?', args, db);
+export const controllerQuery5 = (args = [], db) => one("SELECT * FROM auth_tokens WHERE token_hash=? AND purpose='verify' AND expires_at>UTC_TIMESTAMP() FOR UPDATE", args, db);
+export const controllerQuery6 = (args = [], db) => rows('UPDATE users SET email_verified_at=COALESCE(email_verified_at,UTC_TIMESTAMP()) WHERE id=?', args, db);
+export const controllerQuery7 = (args = [], db) => rows('DELETE FROM auth_tokens WHERE token_hash=?', args, db);
+export const controllerQuery8 = (args = [], db) => one('SELECT * FROM users WHERE email=? AND active=1', args, db);
+export const controllerQuery9 = (args = [], db) => one("SELECT * FROM auth_tokens WHERE token_hash=? AND purpose='reset' AND expires_at>UTC_TIMESTAMP() FOR UPDATE", args, db);
+export const controllerQuery10 = (args = [], db) => rows('UPDATE users SET password_hash=? WHERE id=?', args, db);
+export const controllerQuery11 = (args = [], db) => rows('DELETE FROM auth_tokens WHERE token_hash=?', args, db);
+export const controllerQuery12 = (args = [], db) => rows('DELETE FROM sessions WHERE user_id=?', args, db);
+export const serviceQuery1 = (args = [], db) => one('SELECT u.*,s.id AS session_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND u.id=? AND s.expires_at>UTC_TIMESTAMP() AND u.active=1', args, db);
+export const serviceQuery2 = (args = [], db) => rows('INSERT INTO sessions(id,user_id,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 12 HOUR))', args, db);
+export const serviceQuery3 = (args = [], db) => one('SELECT id FROM users WHERE id=? FOR UPDATE', args, db);
+export const serviceQuery4 = (args = [], db) => rows('DELETE FROM auth_tokens WHERE user_id=? AND purpose=?', args, db);
+export const serviceQuery5 = (args = [], db) => rows('INSERT INTO auth_tokens(token_hash,user_id,purpose,expires_at) VALUES(?,?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 60 MINUTE))', args, db);

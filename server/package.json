@@ -1,0 +1,28 @@
+{
+  "name": "ignite-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "db:init": "node src/scripts/db-init.js",
+    "admin:create": "node src/scripts/admin-create.js",
+    "db:migrate": "node src/scripts/db-migrate.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie": "^1.0.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.12.0",
+    "nodemailer": "^7.0.0",
+    "socket.io": "^4.8.1",
+    "zod": "^3.24.2"
+  },
+  "version": "0.2.1"
+}

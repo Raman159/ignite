@@ -1,0 +1,1 @@
+The initial schema is database/schema.sql. Add numbered forward-only SQL migration files here for future releases; record applied versions in a migration ledger before deploying schema changes. No automatic destructive migration is implemented in this starter.

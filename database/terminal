@@ -1,0 +1,22 @@
+$env:ADMIN_ROLE = "super_admin"
+$env:ADMIN_EMAIL = "superadmin@ignite.com"
+$env:ADMIN_PASSWORD = Read-Host "Ignite@superadmin1" -MaskInput
+
+npm run admin:create
+
+Remove-Item Env:ADMIN_PASSWORD
+Remove-Item Env:ADMIN_EMAIL
+Remove-Item Env:ADMIN_ROLE
+
+
+----------------------------------------
+
+$env:ADMIN_ROLE = "admin"
+$env:ADMIN_EMAIL = "admin@ignite.com"
+$env:ADMIN_PASSWORD = Read-Host "Enter password (12+ characters)" -MaskInput
+
+npm run admin:create
+
+Remove-Item Env:ADMIN_PASSWORD
+Remove-Item Env:ADMIN_EMAIL
+Remove-Item Env:ADMIN_ROLE

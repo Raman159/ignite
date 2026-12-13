@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  body {
+    @apply bg-[#f6f6f8] text-ink antialiased;
+  }
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+  input,
+  textarea,
+  select {
+    @apply w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-accent;
+  }
+  h1 {
+    @apply text-3xl font-bold tracking-tight;
+  }
+  h2 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  label {
+    @apply text-sm font-medium;
+  }
+}
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#333442] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-accent hover:bg-[#d83b25];
+  }
+  .btn-light {
+    @apply btn border border-gray-200 bg-white text-ink hover:bg-gray-100;
+  }
+  .panel {
+    @apply rounded-2xl border border-gray-200 bg-white p-5 shadow-sm;
+  }
+  .field {
+    @apply grid gap-1.5;
+  }
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.2em] text-muted;
+  }
+  .pill {
+    @apply inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600;
+  }
+  .link {
+    @apply font-semibold text-accent hover:underline;
+  }
+}
