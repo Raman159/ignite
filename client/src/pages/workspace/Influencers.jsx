@@ -68,12 +68,13 @@ function ProfileFields({ item = {} }) {
     </>
   );
 }
-function AccountFields({ optional = false, item = {} }) {
+function AccountFields({ optional = false, item = {}, prefix = "" }) {
+  const name = (field) => (prefix ? `${prefix}_${field}` : field);
   return (
     <>
       <Field label="Platform">
         <select
-          name="provider"
+          name={name("provider")}
           required={!optional}
           defaultValue={item.provider || (optional ? "" : "facebook")}
         >
@@ -88,7 +89,7 @@ function AccountFields({ optional = false, item = {} }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Username / handle">
           <input
-            name="handle"
+            name={name("handle")}
             defaultValue={item.handle || ""}
             placeholder="@username"
             maxLength={101}
@@ -96,7 +97,7 @@ function AccountFields({ optional = false, item = {} }) {
         </Field>
         <Field label="Followers / subscribers">
           <input
-            name="followers"
+            name={name("followers")}
             defaultValue={item.followers ?? ""}
             inputMode="numeric"
             pattern="[0-9]{1,19}"
@@ -106,7 +107,7 @@ function AccountFields({ optional = false, item = {} }) {
       </div>
       <Field label="Public profile URL (HTTPS)">
         <input
-          name="profile_url"
+          name={name("profile_url")}
           type="url"
           defaultValue={item.profile_url || ""}
           maxLength={500}
@@ -125,6 +126,7 @@ export function Influencers() {
     [mode, setMode] = useState(null),
     [target, setTarget] = useState(null),
     [account, setAccount] = useState(null),
+    [platformRows, setPlatformRows] = useState([0]),
     [notice, setNotice] = useState("");
   const data = useData(
     `/influencers?q=${encodeURIComponent(q)}&page=${page}${platform ? "&platform=" + platform : ""}`,
@@ -133,16 +135,28 @@ export function Influencers() {
     setMode(m);
     setTarget(t);
     setAccount(acc);
+    if (m === "create") setPlatformRows([0]);
     setNotice("");
   }
   function submit(e) {
     e.preventDefault();
-    const f = formValues(e);
+    const form = new FormData(e.currentTarget);
+    const f = Object.fromEntries(form);
+    const accounts = mode === "create"
+      ? platformRows
+          .map((row) => ({
+            provider: form.get(`platform_${row}_provider`) || null,
+            handle: form.get(`platform_${row}_handle`) || null,
+            profile_url: form.get(`platform_${row}_profile_url`) || null,
+            followers: form.get(`platform_${row}_followers`) || null,
+          }))
+          .filter((x) => x.handle || x.profile_url)
+      : [];
     a.run(async () => {
       if (mode === "create")
         await post("/admin/influencers", {
           ...profileFields(f),
-          ...(f.provider ? { account: accountFields(f) } : {}),
+          accounts,
         });
       else if (mode === "edit")
         await patch(`/admin/influencers/${target.id}`, profileFields(f));
@@ -214,8 +228,51 @@ export function Influencers() {
           {(mode === "create" || mode === "edit") && (
             <ProfileFields item={target || {}} />
           )}
-          {(mode === "create" || mode === "account") && (
-            <AccountFields optional={mode === "create"} item={account || {}} />
+          {mode === "create" && (
+            <div className="grid gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-medium">Platform details</h3>
+                <button
+                  type="button"
+                  className="btn-light"
+                  onClick={() =>
+                    setPlatformRows((rows) => [
+                      ...rows,
+                      Math.max(...rows, -1) + 1,
+                    ])
+                  }
+                >
+                  Add platform
+                </button>
+              </div>
+              {platformRows.map((row, index) => (
+                <div className="grid gap-3 rounded-xl border p-3" key={row}>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium">Platform {index + 1}</p>
+                    {platformRows.length > 1 && (
+                      <button
+                        type="button"
+                        className="text-sm text-muted hover:text-red-700"
+                        onClick={() =>
+                          setPlatformRows((rows) =>
+                            rows.filter((value) => value !== row),
+                          )
+                        }
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <AccountFields
+                    prefix={`platform_${row}`}
+                    item={{}}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+          {mode === "account" && (
+            <AccountFields item={account || {}} />
           )}
           {mode === "import" && (
             <>

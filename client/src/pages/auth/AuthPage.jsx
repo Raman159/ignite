@@ -62,16 +62,16 @@ export function AuthPage({ mode }) {
   }
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="flex flex-col bg-ink p-8 text-white lg:p-14">
+      <div className="flex flex-col bg-white p-8 text-ink lg:p-14">
         <Logo />
         <div className="my-auto py-10">
-          <p className="eyebrow text-white/50">Ignite by Ads Digital</p>
+          <p className="eyebrow">Ignite by Ads Digital</p>
           <h1 className="mt-4 text-5xl leading-tight lg:text-6xl">
             Good connections.
             <br />
             <span className="text-accent">Great work.</span>
           </h1>
-          <p className="mt-5 max-w-md text-white/60">
+          <p className="mt-5 max-w-md text-muted">
             The workspace for companies and UGC creators to collaborate with
             confidence.
           </p>

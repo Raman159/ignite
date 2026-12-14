@@ -1,6 +1,35 @@
 import React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { errorText } from "../utils/format.js";
+
+export function Button({
+  variant = "primary",
+  loading = false,
+  disabled = false,
+  type = "button",
+  className = "",
+  children,
+  ...props
+}) {
+  const variantClass =
+    variant === "secondary" ? "btn-secondary" : `btn-${variant}`;
+
+  return (
+    <button
+      {...props}
+      type={type}
+      className={`btn ${variantClass}${loading ? " btn-loading" : ""} ${className}`.trim()}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+    >
+      {loading && (
+        <LoaderCircle className="btn-spinner" size={16} aria-hidden="true" />
+      )}
+      {children}
+    </button>
+  );
+}
+
 export function ErrorBox({ error }) {
   return error ? (
     <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
@@ -59,20 +88,20 @@ export function Pagination({ page, setPage, total, size }) {
         {total} results · Page {page}
       </span>
       <div className="flex gap-2">
-        <button
-          className="btn-light"
+        <Button
+          variant="secondary"
           disabled={page <= 1}
           onClick={() => setPage(page - 1)}
         >
           <ChevronLeft size={16} /> Previous
-        </button>
-        <button
-          className="btn-light"
+        </Button>
+        <Button
+          variant="secondary"
           disabled={page * size >= total}
           onClick={() => setPage(page + 1)}
         >
           Next <ChevronRight size={16} />
-        </button>
+        </Button>
       </div>
     </div>
   );

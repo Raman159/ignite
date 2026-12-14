@@ -12,7 +12,7 @@ import { Logo } from "../../components/Logo.jsx";
 export function Landing() {
   const { user } = useAuth();
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-canvas">
       <header className="mx-auto flex max-w-7xl items-center justify-between p-6">
         <Logo />
         <div className="flex gap-3">
@@ -47,8 +47,8 @@ export function Landing() {
               </Link>
             </div>
           </div>
-          <div className="rounded-[2rem] bg-ink p-8 text-white">
-            <p className="eyebrow text-white/50">
+          <div className="rounded-[2rem] border border-gray-200 bg-white p-8 shadow-sm">
+            <p className="eyebrow">
               Your next collaboration starts here
             </p>
             {[
@@ -66,12 +66,12 @@ export function Landing() {
             ].map(([Icon, t, d]) => (
               <div
                 key={t}
-                className="mt-5 flex gap-4 rounded-2xl border border-white/10 bg-white/5 p-5"
+                className="mt-5 flex gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-5"
               >
                 <Icon className="text-accent shrink-0" />
                 <div>
                   <h2>{t}</h2>
-                  <p className="mt-1 text-sm text-white/60">{d}</p>
+                  <p className="mt-1 text-sm text-muted">{d}</p>
                 </div>
               </div>
             ))}

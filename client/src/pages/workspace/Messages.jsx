@@ -128,7 +128,7 @@ export function Messages() {
                           className={`flex ${String(m.sender_id) === user.id ? "justify-end" : "justify-start"}`}
                         >
                           <div
-                            className={`max-w-[80%] rounded-2xl px-4 py-3 ${String(m.sender_id) === user.id ? "bg-ink text-white" : "bg-gray-100"}`}
+                            className={`max-w-[80%] rounded-2xl px-4 py-3 ${String(m.sender_id) === user.id ? "bg-accent text-white" : "bg-gray-100"}`}
                           >
                             <p className="whitespace-pre-wrap break-words text-sm">
                               {m.body}

@@ -16,6 +16,7 @@ export const config = {
     password: e.DB_PASSWORD,
     database: e.DB_NAME || 'ignite',
     timezone: 'Z',
+    allowPublicKeyRetrieval: e.NODE_ENV !== 'production',
     dateStrings: true,
     supportBigNumbers: true,
     bigNumberStrings: true
