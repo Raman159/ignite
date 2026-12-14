@@ -40,7 +40,7 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({
       error: "Invalid request",
     });
-  console.error("Request failed", err.code || err.name);
+  console.error("Request failed", err.name, err.message, err.stack);
   res.status(500).json({
     error: "Internal server error",
   });

@@ -46,6 +46,8 @@ export function enabled(p) {
     return false;
   }
 }
+// OAuth providers — youtube excluded here; it uses API key for public stats only
+const oauthProviders = ["facebook", "instagram", "tiktok"];
 export function validateSocial() {
   if (
     !/^v\d+\.\d+$/.test(graphVersion) ||
@@ -59,7 +61,7 @@ export function validateSocial() {
   )
     throw Error("SOCIAL_SYNC_INTERVAL_MINUTES must be 5–1440");
   if (e.APP_ENCRYPTION_KEY) key();
-  for (const p of providers) {
+  for (const p of oauthProviders) {
     const s = settings[p];
     if (s.id || s.secret) {
       if (!s.id || !s.secret) throw Error(`Incomplete ${p} OAuth credentials`);

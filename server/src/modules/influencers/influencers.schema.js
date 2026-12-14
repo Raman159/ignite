@@ -52,7 +52,14 @@ export const lookup = z.object({
   identifier: z
     .string()
     .trim()
-    .regex(/^@?[A-Za-z0-9_.-]{1,100}$/),
+    .min(1)
+    .max(500)
+    .refine(
+      (v) =>
+        /^@?[A-Za-z0-9_.-]{1,100}$/.test(v) ||
+        /^https?:\/\//.test(v),
+      "Provide a handle or a URL"
+    ),
   influencerId: id.optional(),
 });
 export const query = z.object({

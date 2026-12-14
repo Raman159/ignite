@@ -4,7 +4,7 @@ import { fail } from "../../shared/http.js";
 const number = (v) =>
   v != null && /^\d{1,19}$/.test(String(v)) ? String(v) : null;
 const cleanHandle = (v) =>
-  typeof v === "string" && /^@?[A-Za-z0-9_.-]{1,100}$/.test(v)
+  typeof v === "string" && /^@?[A-Za-z0-9_.-][A-Za-z0-9_.\-]{0,99}$/.test(v)
     ? v.replace(/^@/, "").toLowerCase()
     : null;
 export async function fetchInfluencer(provider, identifier) {
@@ -14,22 +14,58 @@ export async function fetchInfluencer(provider, identifier) {
   if (provider === "youtube") {
     if (!env.YOUTUBE_API_KEY)
       fail(503, "Set YOUTUBE_API_KEY for public channel lookup.");
-    const byId = /^UC[A-Za-z0-9_-]{22}$/.test(identifier);
+
+    let resolvedHandle = identifier.trim().replace(/^@/, "");
+    let channelId = null;
+    if (/^https?:\/\//i.test(resolvedHandle)) {
+      let u;
+      try {
+        u = new URL(resolvedHandle);
+      } catch {
+        fail(400, "Invalid YouTube URL.");
+      }
+      if (
+        !["youtube.com", "www.youtube.com", "m.youtube.com"].includes(
+          u.hostname.toLowerCase(),
+        ) ||
+        u.username ||
+        u.password
+      )
+        fail(400, "Unsupported YouTube URL format.");
+
+      const path = u.pathname.replace(/\/+$/, "");
+      const atHandle = path.match(/^\/@([A-Za-z0-9_.-]{1,100})$/);
+      const directId = path.match(/^\/channel\/(UC[A-Za-z0-9_-]{22})$/);
+      const named = path.match(/^\/(?:c|user)\/([A-Za-z0-9_.-]{1,100})$/);
+      if (atHandle) resolvedHandle = atHandle[1];
+      else if (directId) {
+        channelId = directId[1];
+        resolvedHandle = null;
+      } else if (named) resolvedHandle = named[1];
+      else fail(400, "Unsupported YouTube URL format.");
+    } else {
+      resolvedHandle = /^UC[A-Za-z0-9_-]{22}$/.test(resolvedHandle)
+        ? null
+        : resolvedHandle;
+      if (!resolvedHandle) channelId = identifier.trim();
+    }
+
+    const params = {
+      part: "snippet,statistics",
+      key: env.YOUTUBE_API_KEY,
+      ...(channelId
+        ? { id: channelId }
+        : { forHandle: resolvedHandle }),
+    };
     const r = await request("https://www.googleapis.com/youtube/v3/channels", {
-      params: {
-        part: "snippet,statistics",
-        key: env.YOUTUBE_API_KEY,
-        ...(byId ? { id: identifier } : { forHandle: handle }),
-      },
+      params,
     });
     const c = r.items?.[0];
     if (!c?.id) fail(404, "YouTube channel not found.");
     data = {
       name: c.snippet?.title,
       external_id: String(c.id),
-      handle:
-        cleanHandle(c.snippet?.customUrl) ||
-        (!byId ? cleanHandle(handle) : null),
+      handle: cleanHandle(c.snippet?.customUrl) || cleanHandle(resolvedHandle),
       profile_url: `https://www.youtube.com/channel/${encodeURIComponent(c.id)}`,
       followers: c.statistics?.hiddenSubscriberCount
         ? null

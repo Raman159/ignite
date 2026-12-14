@@ -31,4 +31,5 @@ export const config = {
 export function checkConfig() {
   if (!config.secret || config.secret.length < 32 || config.secret.startsWith('replace-')) throw Error('Set a strong JWT_SECRET in server/.env');
   if (config.production && (!config.origin.startsWith('https://') || !config.smtp.host)) throw Error('Production requires HTTPS APP_ORIGIN and SMTP');
+  console.log('[config] YOUTUBE_API_KEY:', e.YOUTUBE_API_KEY ? 'set' : 'NOT SET — YouTube lookup will return 503');
 }

@@ -12,6 +12,7 @@ import support from "../modules/support/support.routes.js";
 import ideas from "../modules/ideas/ideas.routes.js";
 import admin from "../modules/admin/admin.routes.js";
 import influencers from "../modules/influencers/influencers.routes.js";
+import youtube from "../modules/youtube/youtube.routes.js";
 export const api = Router();
 api.use(requireAuth);
 api.use(profile, industries);
@@ -27,4 +28,5 @@ api.use(
   ideas,
   admin,
   influencers,
+  youtube,
 );

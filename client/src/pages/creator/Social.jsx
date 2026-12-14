@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import YouTubeLookup from "./YouTubeLookup.jsx";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { api, post } from "../../api/client.js";
@@ -282,6 +283,7 @@ export default function Social() {
         permissions; follower counts update after successful provider
         synchronization, not continuously.
       </p>
+      <YouTubeLookup />
     </>
   );
 }

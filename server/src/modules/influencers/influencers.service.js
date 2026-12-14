@@ -65,13 +65,19 @@ export async function importAccount(v, uid) {
       );
     throw e;
   }
-  return transaction(async (db) => {
-    const id =
-      v.influencerId ||
-      String((await repo.insertProfile({ name: a.name }, uid, db)).insertId);
-    await saveAccount(id, a, db);
-    return { id };
-  });
+  try {
+    return await transaction(async (db) => {
+      const id =
+        v.influencerId ||
+        String((await repo.insertProfile({ name: a.name }, uid, db)).insertId);
+      await saveAccount(id, a, db);
+      return { id };
+    });
+  } catch (e) {
+    if (e?.code === "ER_DUP_ENTRY" || e?.errno === 1062)
+      fail(409, "This social account is already linked to another influencer.");
+    throw e;
+  }
 }
 export async function removeAccount(id, accountId) {
   const r = await repo.deleteAccount(id, accountId);

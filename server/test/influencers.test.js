@@ -59,6 +59,20 @@ test("manual profile and social validation", () => {
     lookup.safeParse({ provider: "instagram", identifier: "x){id}" }).success,
     false,
   );
+  assert.equal(
+    lookup.safeParse({
+      provider: "youtube",
+      identifier: "https://www.youtube.com/@ABCClips-x8c",
+    }).success,
+    true,
+  );
+  assert.equal(
+    lookup.safeParse({
+      provider: "youtube",
+      identifier: "https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA",
+    }).success,
+    true,
+  );
   assert.deepEqual(update.parse({ active: false }), { active: false });
 });
 test("directory provider lookups use official endpoints and preserve unknown metrics", async (t) => {
@@ -84,12 +98,26 @@ test("directory provider lookups use official endpoints and preserve unknown met
     const u = new URL(url);
     let body;
     if (u.hostname === "www.googleapis.com") {
-      assert.equal(u.searchParams.get("forHandle"), "sample");
+      assert.equal(u.searchParams.get("part"), "snippet,statistics");
+      assert.equal(u.searchParams.get("key"), "test-key");
+      assert.equal(opts.headers.Authorization, undefined);
+      const queriedHandle = u.searchParams.get("forHandle");
+      const queriedId = u.searchParams.get("id");
+      if (queriedHandle === "sample") assert.equal(queriedId, null);
+      else if (queriedHandle === "ABCClips-x8c") assert.equal(queriedId, null);
+      else {
+        assert.equal(queriedHandle, null);
+        assert.equal(queriedId, "UCX6OQ3DkcsbYNE6H8uQQuVA");
+      }
       body = {
         items: [
           {
-            id: "UC1234567890123456789012",
-            snippet: { title: "Sample", customUrl: "@sample" },
+            id:
+              queriedId || "UC1234567890123456789012",
+            snippet: {
+              title: queriedHandle === "ABCClips-x8c" ? "ABC Clips" : "Sample",
+              customUrl: queriedHandle ? `@${queriedHandle}` : "@sample",
+            },
             statistics: { hiddenSubscriberCount: true },
           },
         ],
@@ -124,6 +152,17 @@ test("directory provider lookups use official endpoints and preserve unknown met
     return new Response(JSON.stringify(body), { status: 200 });
   };
   assert.equal((await fetchInfluencer("youtube", "@sample")).followers, null);
+  const handleProfile = await fetchInfluencer(
+    "youtube",
+    "https://www.youtube.com/@ABCClips-x8c",
+  );
+  assert.equal(handleProfile.external_id, "UC1234567890123456789012");
+  assert.equal(handleProfile.handle, "abcclips-x8c");
+  const channelProfile = await fetchInfluencer(
+    "youtube",
+    "https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA",
+  );
+  assert.equal(channelProfile.external_id, "UCX6OQ3DkcsbYNE6H8uQQuVA");
   assert.equal((await fetchInfluencer("facebook", "sample")).followers, "0");
   assert.equal((await fetchInfluencer("instagram", "sample")).followers, "42");
   assert.equal((await fetchInfluencer("tiktok", "sample")).followers, "12");
