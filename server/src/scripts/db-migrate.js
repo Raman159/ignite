@@ -6,7 +6,11 @@ const c = await mysql.createConnection({
   multipleStatements: true,
 });
 try {
-  for (const f of ["002_social.sql", "003_roles_directory.sql"]) {
+  for (const f of [
+    "002_social.sql",
+    "003_roles_directory.sql",
+    "004_influencer_profile_image.sql",
+  ]) {
     await c.query(
       await readFile(
         new URL("../../../database/migrations/" + f, import.meta.url),

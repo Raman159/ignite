@@ -22,7 +22,12 @@ export function createApp() {
             directives: {
               connectSrc: ["'self'", config.origin],
               scriptSrc: ["'self'"],
-              imgSrc: ["'self'", "data:"],
+              imgSrc: [
+                "'self'",
+                "data:",
+                "https://*.ytimg.com",
+                "https://*.ggpht.com",
+              ],
             },
           }
         : false,

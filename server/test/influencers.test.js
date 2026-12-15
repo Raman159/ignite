@@ -103,8 +103,8 @@ test("directory provider lookups use official endpoints and preserve unknown met
       assert.equal(opts.headers.Authorization, undefined);
       const queriedHandle = u.searchParams.get("forHandle");
       const queriedId = u.searchParams.get("id");
-      if (queriedHandle === "sample") assert.equal(queriedId, null);
-      else if (queriedHandle === "ABCClips-x8c") assert.equal(queriedId, null);
+      if (queriedHandle === "@sample") assert.equal(queriedId, null);
+      else if (queriedHandle === "@ABCClips-x8c") assert.equal(queriedId, null);
       else {
         assert.equal(queriedHandle, null);
         assert.equal(queriedId, "UCX6OQ3DkcsbYNE6H8uQQuVA");
@@ -115,10 +115,23 @@ test("directory provider lookups use official endpoints and preserve unknown met
             id:
               queriedId || "UC1234567890123456789012",
             snippet: {
-              title: queriedHandle === "ABCClips-x8c" ? "ABC Clips" : "Sample",
+              title: queriedHandle === "@ABCClips-x8c" ? "ABC Clips" : "Sample",
               customUrl: queriedHandle ? `@${queriedHandle}` : "@sample",
+              thumbnails: {
+                default: { url: "https://example.com/default.jpg" },
+                medium: { url: "https://example.com/medium.jpg" },
+                high: {
+                  url: queriedHandle === "@ABCClips-x8c"
+                    ? "https://yt3.ggpht.com/5qfmzHPN4tBTyEN7Uvh4Feg9P1wnDExShGu6Cd84DkHbzVnDQfQdNc_ipF6CsohoElIRKRdt=s800-c-k-c0x00ffffff-no-rj"
+                    : "https://example.com/high.jpg",
+                },
+              },
             },
-            statistics: { hiddenSubscriberCount: true },
+            statistics:
+              queriedHandle === "@ABCClips-x8c" ||
+              queriedId === "UCX6OQ3DkcsbYNE6H8uQQuVA"
+                ? { subscriberCount: "123400" }
+                : { hiddenSubscriberCount: true },
           },
         ],
       };
@@ -158,6 +171,11 @@ test("directory provider lookups use official endpoints and preserve unknown met
   );
   assert.equal(handleProfile.external_id, "UC1234567890123456789012");
   assert.equal(handleProfile.handle, "abcclips-x8c");
+  assert.equal(handleProfile.followers, "123400");
+  assert.equal(
+    handleProfile.profile_image_url,
+    "https://yt3.ggpht.com/5qfmzHPN4tBTyEN7Uvh4Feg9P1wnDExShGu6Cd84DkHbzVnDQfQdNc_ipF6CsohoElIRKRdt=s800-c-k-c0x00ffffff-no-rj",
+  );
   const channelProfile = await fetchInfluencer(
     "youtube",
     "https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA",

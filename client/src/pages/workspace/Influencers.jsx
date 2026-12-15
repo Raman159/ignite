@@ -138,6 +138,26 @@ export function Influencers() {
     if (m === "create") setPlatformRows([0]);
     setNotice("");
   }
+  function refreshAccount(influencer, socialAccount) {
+    const identifier =
+      socialAccount.provider === "youtube"
+        ? socialAccount.external_id ||
+          socialAccount.handle ||
+          socialAccount.profile_url
+        : socialAccount.handle ||
+          socialAccount.profile_url ||
+          socialAccount.external_id;
+    if (!identifier) return;
+    a.run(async () => {
+      const result = await post("/admin/influencers/import", {
+        provider: socialAccount.provider,
+        identifier,
+        influencerId: String(influencer.id),
+      });
+      setNotice("Account data refreshed.");
+      return result;
+    });
+  }
   function submit(e) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -363,9 +383,29 @@ export function Influencers() {
                       {i.accounts.map((s) => (
                         <div className="rounded-xl border p-3" key={s.id}>
                           <div className="flex flex-wrap justify-between gap-2">
-                            <span className="font-semibold capitalize">
-                              {s.provider}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              {s.profile_image_url ? (
+                                <img
+                                  src={s.profile_image_url}
+                                  alt={`${s.provider} profile`}
+                                  className="h-10 w-10 rounded-full object-cover"
+                                  referrerPolicy="no-referrer"
+                                  onError={(event) => {
+                                    event.currentTarget.style.display = "none";
+                                  }}
+                                />
+                              ) : (
+                                <div
+                                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-muted"
+                                  aria-hidden="true"
+                                >
+                                  {s.provider[0]?.toUpperCase()}
+                                </div>
+                              )}
+                              <span className="font-semibold capitalize">
+                                {s.provider}
+                              </span>
+                            </div>
                             <span className="text-sm">
                               {s.followers == null
                                 ? "Audience unavailable"
@@ -404,9 +444,10 @@ export function Influencers() {
                               )}
                               <button
                                 className="btn-light"
-                                onClick={() => open("import", i, s)}
+                                disabled={a.busy}
+                                onClick={() => refreshAccount(i, s)}
                               >
-                                Fetch / refresh
+                                {a.busy ? "Refreshing…" : "Fetch / refresh"}
                               </button>
                               <button
                                 className="btn-light"

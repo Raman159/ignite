@@ -18,7 +18,7 @@ function parseUrl(input) {
 }
 
 async function ytFetch(path) {
-  const res = await fetch(`${BASE}${path}`);
+  const res = await fetch(`${BASE}${path}`, { cache: "no-store" });
   const json = await res.json();
   if (!res.ok) {
     const err = new Error(json?.error?.message || "YouTube API error");
@@ -77,7 +77,11 @@ export async function lookupChannel(req, res) {
       name: ch.snippet.title,
       handle: ch.snippet.customUrl || null,
       description: ch.snippet.description,
-      thumbnail: ch.snippet.thumbnails?.high?.url || ch.snippet.thumbnails?.default?.url || null,
+      thumbnail:
+        ch.snippet.thumbnails?.high?.url ||
+        ch.snippet.thumbnails?.medium?.url ||
+        ch.snippet.thumbnails?.default?.url ||
+        null,
       created_at: ch.snippet.publishedAt,
       subscribers: ch.statistics.hiddenSubscriberCount ? null : ch.statistics.subscriberCount,
       views: ch.statistics.viewCount,

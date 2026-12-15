@@ -58,6 +58,12 @@ function AccountCard({ item, run, busy }) {
   const [history, setHistory] = useState(false);
   const name =
     m?.page_name || m?.channel_title || m?.display_name || m?.username;
+  const profileImage =
+    m?.thumbnail_url ||
+    m?.profile_picture ||
+    m?.profile_picture_url ||
+    m?.avatar_url ||
+    null;
   const more =
     p === "facebook"
       ? [["Page likes", m?.fan_count]]
@@ -92,7 +98,23 @@ function AccountCard({ item, run, busy }) {
       </div>
       {a ? (
         <>
-          <p className="text-sm font-medium">{name || "Connected account"}</p>
+          <div className="flex items-center gap-3">
+            {profileImage ? (
+              <img
+                src={profileImage}
+                alt={name || names[p]}
+                className="h-12 w-12 rounded-full object-cover"
+              />
+            ) : (
+              <div
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-muted"
+                aria-hidden="true"
+              >
+                {name?.trim()?.[0]?.toUpperCase() || names[p][0]}
+              </div>
+            )}
+            <p className="text-sm font-medium">{name || "Connected account"}</p>
+          </div>
           <div className="rounded-xl bg-gray-50 p-3">
             <p className="text-xs text-muted">
               {p === "youtube" ? "Subscribers" : "Followers"}

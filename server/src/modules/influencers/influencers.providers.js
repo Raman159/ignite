@@ -50,26 +50,65 @@ export async function fetchInfluencer(provider, identifier) {
       if (!resolvedHandle) channelId = identifier.trim();
     }
 
-    const params = {
-      part: "snippet,statistics",
-      key: env.YOUTUBE_API_KEY,
-      ...(channelId
-        ? { id: channelId }
-        : { forHandle: resolvedHandle }),
-    };
-    const r = await request("https://www.googleapis.com/youtube/v3/channels", {
-      params,
-    });
+    let r;
+    if (channelId) {
+      r = await request("https://www.googleapis.com/youtube/v3/channels", {
+        params: {
+          part: "snippet,statistics",
+          id: channelId,
+          key: env.YOUTUBE_API_KEY,
+        },
+      });
+    } else {
+      r = await request("https://www.googleapis.com/youtube/v3/channels", {
+        params: {
+          part: "snippet,statistics",
+          forHandle: "@" + resolvedHandle,
+          key: env.YOUTUBE_API_KEY,
+        },
+      });
+      if (!r.items?.length) {
+        const search = await request("https://www.googleapis.com/youtube/v3/search", {
+          params: {
+            part: "id",
+            type: "channel",
+            q: resolvedHandle,
+            maxResults: 1,
+            key: env.YOUTUBE_API_KEY,
+          },
+        });
+        const resolvedId = search.items?.[0]?.id?.channelId;
+        if (/^UC[A-Za-z0-9_-]{22}$/.test(resolvedId || "")) {
+          r = await request("https://www.googleapis.com/youtube/v3/channels", {
+            params: {
+              part: "snippet,statistics",
+              id: resolvedId,
+              key: env.YOUTUBE_API_KEY,
+            },
+          });
+        }
+      }
+    }
     const c = r.items?.[0];
     if (!c?.id) fail(404, "YouTube channel not found.");
+    if (!/^UC[A-Za-z0-9_-]{22}$/.test(c.id))
+      fail(502, "YouTube returned an invalid channel ID.");
+    const subscriberCount =
+      c.statistics?.hiddenSubscriberCount
+        ? null
+        : number(c.statistics?.subscriberCount);
+    const profileImageUrl =
+      c.snippet?.thumbnails?.high?.url ||
+      c.snippet?.thumbnails?.medium?.url ||
+      c.snippet?.thumbnails?.default?.url ||
+      null;
     data = {
       name: c.snippet?.title,
       external_id: String(c.id),
       handle: cleanHandle(c.snippet?.customUrl) || cleanHandle(resolvedHandle),
       profile_url: `https://www.youtube.com/channel/${encodeURIComponent(c.id)}`,
-      followers: c.statistics?.hiddenSubscriberCount
-        ? null
-        : number(c.statistics?.subscriberCount),
+      followers: subscriberCount,
+      profile_image_url: profileImageUrl,
     };
   } else if (provider === "facebook") {
     if (!env.META_DIRECTORY_ACCESS_TOKEN)

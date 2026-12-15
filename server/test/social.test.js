@@ -165,7 +165,14 @@ test("YouTube hidden subscribers stay unavailable; revoke accepts empty body", a
         items: [
           {
             id: "channel",
-            snippet: { title: "Channel" },
+            snippet: {
+              title: "Channel",
+              thumbnails: {
+                default: { url: "https://example.com/default.jpg" },
+                medium: { url: "https://example.com/medium.jpg" },
+                high: { url: "https://example.com/high.jpg" },
+              },
+            },
             statistics: {
               hiddenSubscriberCount: true,
               viewCount: "1000",
@@ -179,6 +186,7 @@ test("YouTube hidden subscribers stay unavailable; revoke accepts empty body", a
   const a = await exchange("youtube", "code", "verifier");
   assert.equal(a.metrics.subscriber_count, null);
   assert.equal(a.metrics.view_count, "1000");
+  assert.equal(a.metrics.thumbnail_url, "https://example.com/high.jpg");
   await revoke("youtube", a.access, a.refresh);
 });
 test("Provider errors never expose returned token or payload", async (t) => {

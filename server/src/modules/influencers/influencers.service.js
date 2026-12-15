@@ -9,6 +9,12 @@ async function saveAccount(profileId, a, db) {
   if (!(await repo.lockProfile(profileId, db)))
     fail(404, "Influencer not found.");
   const old = await repo.getAccount(profileId, a.provider, db);
+  if (a.source === "api") {
+    if (a.followers == null || a.followers === "" || a.followers === "0")
+      a.followers = old?.followers ?? null;
+    if (!a.profile_image_url)
+      a.profile_image_url = old?.profile_image_url ?? null;
+  }
   if (old) {
     if (a.source === "manual" && old.source === "api")
       fail(
@@ -31,8 +37,28 @@ async function saveAccount(profileId, a, db) {
         409,
         "Imported username differs from manual record. Check the account first.",
       );
-    await repo.updateAccount(old.id, a, db);
-  } else await repo.insertAccount(profileId, a, db);
+    const result = a.source === "api"
+      ? await repo.replaceApiAccount(profileId, old.id, a, db)
+      : await repo.updateAccount(old.id, a, db);
+    if (a.provider === "youtube")
+      console.info("YouTube influencer import", {
+        channelId: a.external_id,
+        previousSubscribers: old.followers,
+        fetchedSubscribers: a.followers,
+        databaseUpdate: { affectedRows: result?.affectedRows ?? null },
+        importedAt: new Date().toISOString(),
+      });
+  } else {
+    await repo.insertAccount(profileId, a, db);
+    if (a.provider === "youtube")
+      console.info("YouTube influencer import", {
+        channelId: a.external_id,
+        previousSubscribers: null,
+        fetchedSubscribers: a.followers,
+        databaseUpdate: "insert",
+        importedAt: new Date().toISOString(),
+      });
+  }
 }
 export const createProfile = (v, uid) =>
   transaction(async (db) => {

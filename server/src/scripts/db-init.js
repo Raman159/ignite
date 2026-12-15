@@ -11,6 +11,7 @@ try {
     "seed.sql",
     "migrations/002_social.sql",
     "migrations/003_roles_directory.sql",
+    "migrations/004_influencer_profile_image.sql",
   ]) {
     await c.query(
       await readFile(

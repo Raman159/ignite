@@ -48,6 +48,7 @@ CREATE TABLE
             ascii COLLATE ascii_bin NULL,
             handle VARCHAR(100) NULL,
             profile_url VARCHAR(500) NULL,
+            profile_image_url VARCHAR(500) NULL,
             followers BIGINT UNSIGNED NULL,
             source ENUM ('manual', 'api') NOT NULL DEFAULT 'manual',
             fetched_at DATETIME NULL,

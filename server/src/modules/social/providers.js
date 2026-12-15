@@ -18,6 +18,7 @@ export async function request(base, { params, form, token } = {}) {
   try {
     r = await fetch(url(base, params), {
       method: form ? "POST" : "GET",
+      cache: "no-store",
       headers: {
         Accept: "application/json",
         ...(token
@@ -42,6 +43,13 @@ export async function request(base, { params, form, token } = {}) {
   }
   if (!r.ok || (d.error && d.error.code !== "ok" && d.error.code !== 0)) {
     const code = d.error?.code || d.error;
+    if (r.status === 403)
+      throw new ProviderError(
+        "Provider quota exceeded or access forbidden.",
+        false,
+      );
+    if (r.status === 429)
+      throw new ProviderError("Provider rate limit reached. Try again later.");
     throw new ProviderError(
       "Provider refused the request.",
       r.status === 401 ||
@@ -287,7 +295,11 @@ export async function metrics(p, token, openId) {
   return {
     openId: String(c.id),
     channel_title: c.snippet?.title || null,
-    thumbnail_url: c.snippet?.thumbnails?.default?.url || null,
+    thumbnail_url:
+      c.snippet?.thumbnails?.high?.url ||
+      c.snippet?.thumbnails?.medium?.url ||
+      c.snippet?.thumbnails?.default?.url ||
+      null,
     subscriber_count: c.statistics?.hiddenSubscriberCount
       ? null
       : count(c.statistics?.subscriberCount),

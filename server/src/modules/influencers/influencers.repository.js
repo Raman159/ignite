@@ -18,7 +18,7 @@ export async function list({ q, platform, page }, admin) {
   if (items.length) {
     const ids = items.map((x) => x.id);
     const accounts = await rows(
-      `SELECT id,influencer_id,provider,external_id,handle,profile_url,followers,source,fetched_at FROM influencer_social_accounts WHERE influencer_id IN (${ids.map(() => "?").join(",")}) ORDER BY provider`,
+      `SELECT id,influencer_id,provider,external_id,handle,profile_url,profile_image_url,followers,source,fetched_at FROM influencer_social_accounts WHERE influencer_id IN (${ids.map(() => "?").join(",")}) ORDER BY provider`,
       ids,
     );
     for (const item of items)
@@ -54,13 +54,14 @@ export const getAccount = (id, p, db) =>
   );
 export const insertAccount = (id, a, db) =>
   rows(
-    "INSERT INTO influencer_social_accounts(influencer_id,provider,external_id,handle,profile_url,followers,source,fetched_at) VALUES(?,?,?,?,?,?,?,IF(?='api',UTC_TIMESTAMP(),NULL))",
+    "INSERT INTO influencer_social_accounts(influencer_id,provider,external_id,handle,profile_url,profile_image_url,followers,source,fetched_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, IF(?='api',UTC_TIMESTAMP(),NULL))",
     [
       id,
       a.provider,
       a.external_id ?? null,
       a.handle ?? null,
       a.profile_url ?? null,
+      a.profile_image_url ?? null,
       a.followers ?? null,
       a.source,
       a.source,
@@ -69,11 +70,12 @@ export const insertAccount = (id, a, db) =>
   );
 export const updateAccount = (id, a, db) =>
   rows(
-    "UPDATE influencer_social_accounts SET external_id=?,handle=?,profile_url=?,followers=?,source=?,fetched_at=IF(?='api',UTC_TIMESTAMP(),NULL) WHERE id=?",
+    "UPDATE influencer_social_accounts SET external_id=?,handle=?,profile_url=?,profile_image_url=?,followers=?,source=?,fetched_at=IF(?='api',UTC_TIMESTAMP(),NULL) WHERE id=?",
     [
       a.external_id ?? null,
       a.handle ?? null,
       a.profile_url ?? null,
+      a.profile_image_url ?? null,
       a.followers ?? null,
       a.source,
       a.source,
@@ -86,3 +88,12 @@ export const deleteAccount = (id, accountId) =>
     "DELETE FROM influencer_social_accounts WHERE influencer_id=? AND id=?",
     [id, accountId],
   );
+export const replaceApiAccount = (profileId, oldId, a, db) =>
+  (async () => {
+    await rows(
+      "DELETE FROM influencer_social_accounts WHERE influencer_id=? AND id=?",
+      [profileId, oldId],
+      db,
+    );
+    return insertAccount(profileId, a, db);
+  })();
