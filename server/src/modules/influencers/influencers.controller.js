@@ -41,10 +41,39 @@ export const lookup = wrap(async (req, res) => {
   changed(req);
   ok(res, r, 201);
 });
+
+export const apifyImport = wrap(async (req, res) => {
+  const r = await service.apifyImportAccount(
+    schema.apifyLookup.parse(req.body),
+    req.user.id,
+  );
+  changed(req);
+  ok(res, r, 201);
+});
 export const remove = wrap(async (req, res) => {
   const r = await service.removeAccount(
     id.parse(req.params.id),
     id.parse(req.params.accountId),
+  );
+  changed(req);
+  ok(res, r);
+});
+
+export const refresh = wrap(async (req, res) => {
+  const r = await service.refreshAccount(
+    id.parse(req.params.id),
+    id.parse(req.params.accountId),
+  );
+  changed(req);
+  ok(res, r);
+});
+
+export const autoRefresh = wrap(async (req, res) => {
+  const enabled = schema.autoRefreshToggle.parse(req.body).enabled;
+  const r = await service.toggleAutoRefresh(
+    id.parse(req.params.id),
+    id.parse(req.params.accountId),
+    enabled,
   );
   changed(req);
   ok(res, r);

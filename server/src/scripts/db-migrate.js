@@ -10,6 +10,8 @@ try {
     "002_social.sql",
     "003_roles_directory.sql",
     "004_influencer_profile_image.sql",
+    "004_apify_refresh.sql",
+    "005_widen_image_url.sql",
   ]) {
     await c.query(
       await readFile(

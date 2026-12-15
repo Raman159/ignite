@@ -7,7 +7,13 @@ import {
   lookup,
   update,
 } from "../src/modules/influencers/influencers.schema.js";
+import {
+  facebookAvatarSources,
+  instagramAvatarSources,
+} from "../src/modules/influencers/apify.js";
+import { normalizeImageUrl } from "../src/modules/influencers/avatar.js";
 import { fetchInfluencer } from "../src/modules/influencers/influencers.providers.js";
+import { errorHandler } from "../src/shared/http.js";
 import { canUse } from "../src/utils/domain.js";
 test("exact public account roles: Company and UGC Creator only", () => {
   const input = {
@@ -74,6 +80,65 @@ test("manual profile and social validation", () => {
     true,
   );
   assert.deepEqual(update.parse({ active: false }), { active: false });
+});
+test("Instagram image source decodes HTML-escaped CDN query separators", () => {
+  const imageUrl = "https://instagram.fktm24-1.fna.fbcdn.net/profile.jpg?size=150&amp;signature=abc";
+  assert.equal(
+    normalizeImageUrl(instagramAvatarSources({
+      profilePicUrlHD: imageUrl,
+      profilePicUrl: "https://cdninstagram.com/profile.jpg",
+    })[0]),
+    imageUrl.replace(/&amp;/g, "&"),
+  );
+});
+test("Facebook image source uses direct nested profile picture, not its photo-page permalink", () => {
+  const imageUrls = [
+    "https://scontent-lax7-1.xx.fbcdn.net/profile.jpg?size=large",
+    "https://scontent-lax7-1.xx.fbcdn.net/medium.jpg",
+    "https://scontent-lax7-1.xx.fbcdn.net/small.jpg",
+  ];
+  assert.equal(
+    JSON.stringify(facebookAvatarSources({
+      profilePhoto: "https://www.facebook.com/photo/?fbid=123&set=a.456",
+      personalProfile: {
+        profilePicLarge: imageUrls[0],
+        profilePicMedium: imageUrls[1],
+        profilePicSmall: imageUrls[2],
+      },
+    })),
+    JSON.stringify(imageUrls),
+  );
+});
+test("HTTP error logs include diagnostics without exposing credentials", () => {
+  const logged = [];
+  const previousError = console.error;
+  console.error = (...args) => logged.push(args);
+  let responseStatus;
+  let responseBody;
+  const token = "sensitive-test-token";
+  try {
+    errorHandler(
+      new Error(`APIFY_API_TOKEN=${token} Bearer ${token} token="${token}"`),
+      { method: "POST", path: "/api/v1/admin/influencers/apify-import" },
+      {
+        status(status) {
+          responseStatus = status;
+          return this;
+        },
+        json(body) {
+          responseBody = body;
+        },
+      },
+      () => {},
+    );
+  } finally {
+    console.error = previousError;
+  }
+  assert.equal(responseStatus, 500);
+  assert.deepEqual(responseBody, { error: "Internal server error" });
+  assert.match(JSON.stringify(logged), /APIFY_API_TOKEN/);
+  assert.match(JSON.stringify(logged), /stack/);
+  assert.doesNotMatch(JSON.stringify(logged), new RegExp(token));
 });
 test("directory provider lookups use official endpoints and preserve unknown metrics", async (t) => {
   const prev = globalThis.fetch;

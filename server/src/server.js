@@ -4,6 +4,7 @@ import { config, checkConfig } from "./config/env.js";
 import { pool, rows } from "./config/database.js";
 import { validateSocial } from "./modules/social/settings.js";
 import { startSocialJobs } from "./jobs/social-sync.js";
+import { startApifyRefreshJob } from "./jobs/apify-refresh.js";
 import { attachRealtime } from "./socket/index.js";
 import { createApp } from "./app.js";
 checkConfig();
@@ -14,6 +15,7 @@ const app = createApp(),
   io = attachRealtime(server);
 app.set("io", io);
 const stopSocial = startSocialJobs(io);
+const stopApify = startApifyRefreshJob(io);
 const cleanup = setInterval(
   () =>
     Promise.all([
@@ -29,6 +31,7 @@ for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => {
     clearInterval(cleanup);
     stopSocial();
+    stopApify();
     io.close(async () => {
       await pool.end();
       process.exit(0);

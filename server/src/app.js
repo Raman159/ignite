@@ -39,6 +39,9 @@ export function createApp() {
     }),
   );
   app.use(cookieParser());
+  // Serve locally cached profile avatars — no auth required, filenames are hashed
+  const avatarsPath = fileURLToPath(new URL("../public/avatars", import.meta.url));
+  app.use("/avatars", express.static(avatarsPath, { maxAge: "7d", immutable: false }));
   app.use(
     "/api",
     rateLimit({

@@ -52,6 +52,30 @@ export const getAccount = (id, p, db) =>
     [id, p],
     db,
   );
+export const getAccountById = (accountId, db) =>
+  one(
+    "SELECT * FROM influencer_social_accounts WHERE id=?",
+    [accountId],
+    db,
+  );
+export const setAutoRefresh = (accountId, enabled, db) =>
+  rows(
+    "UPDATE influencer_social_accounts SET auto_refresh_enabled=? WHERE id=?",
+    [enabled ? 1 : 0, accountId],
+    db,
+  );
+export const listDueForRefresh = () =>
+  rows(
+    `SELECT a.id, a.influencer_id, a.provider, a.handle, a.profile_url, a.external_id
+     FROM influencer_social_accounts a
+     JOIN influencers i ON i.id = a.influencer_id
+     WHERE a.source = 'api'
+       AND a.auto_refresh_enabled = 1
+       AND i.active = 1
+       AND a.provider IN ('facebook','instagram','tiktok')
+       AND (a.fetched_at IS NULL OR a.fetched_at <= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR))
+     LIMIT 50`,
+  );
 export const insertAccount = (id, a, db) =>
   rows(
     "INSERT INTO influencer_social_accounts(influencer_id,provider,external_id,handle,profile_url,profile_image_url,followers,source,fetched_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, IF(?='api',UTC_TIMESTAMP(),NULL))",

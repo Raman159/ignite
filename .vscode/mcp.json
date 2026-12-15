@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "apify": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=actors%2Cdocs%2Cclockworks%2Ftiktok-scraper%2Capify%2Fweb-fetch%2Capify%2Fweb-search",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

@@ -67,3 +67,15 @@ export const query = z.object({
   platform: provider.optional(),
   page: z.coerce.number().int().min(1).max(10000).default(1),
 });
+
+export const autoRefreshToggle = z.object({
+  enabled: z.boolean(),
+});
+
+export const apifyLookup = z.object({
+  identifier: z.string().trim().min(1).max(500).refine(
+    (v) => /^https?:\/\//.test(v),
+    "Provide a full profile URL"
+  ),
+  influencerId: id.optional(),
+});

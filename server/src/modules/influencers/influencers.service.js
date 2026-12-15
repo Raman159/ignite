@@ -105,8 +105,50 @@ export async function importAccount(v, uid) {
     throw e;
   }
 }
+export async function apifyImportAccount(v, uid) {
+  const { detectPlatform } = await import("./apify.js");
+  const platform = detectPlatform(v.identifier);
+  if (!platform) fail(400, "Could not detect platform from URL. Provide a TikTok, Instagram or Facebook URL.");
+  return importAccount({ provider: platform, identifier: v.identifier, influencerId: v.influencerId }, uid);
+}
+
 export async function removeAccount(id, accountId) {
   const r = await repo.deleteAccount(id, accountId);
   if (!r.affectedRows) fail(404, "Social account not found.");
   return { id };
+}
+
+export async function refreshAccount(influencerId, accountId) {
+  const account = await repo.getAccountById(accountId);
+  if (!account || String(account.influencer_id) !== String(influencerId))
+    fail(404, "Social account not found.");
+  if (!["facebook", "instagram", "tiktok"].includes(account.provider))
+    fail(400, "Only Facebook, Instagram and TikTok accounts can be refreshed via Apify.");
+  const identifier = account.profile_url || (account.handle ? `https://www.${account.provider}.com/${account.handle}` : null);
+  if (!identifier) fail(400, "No profile URL or handle available to refresh.");
+  let a;
+  try {
+    a = await fetchInfluencer(account.provider, identifier);
+  } catch (e) {
+    if (e instanceof ProviderError) fail(502, "Scraper unavailable. Try again later.");
+    throw e;
+  }
+  try {
+    return await transaction(async (db) => {
+      await saveAccount(String(influencerId), a, db);
+      return { id: influencerId };
+    });
+  } catch (e) {
+    if (e?.code === "ER_DUP_ENTRY" || e?.errno === 1062)
+      fail(409, "This social account is already linked to another influencer.");
+    throw e;
+  }
+}
+
+export async function toggleAutoRefresh(influencerId, accountId, enabled) {
+  const account = await repo.getAccountById(accountId);
+  if (!account || String(account.influencer_id) !== String(influencerId))
+    fail(404, "Social account not found.");
+  await repo.setAutoRefresh(accountId, enabled);
+  return { id: influencerId, accountId, auto_refresh_enabled: enabled };
 }
