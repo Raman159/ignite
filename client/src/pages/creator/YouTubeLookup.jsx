@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { api } from "../../api/client.js";
-import { formatCount } from "./Social.jsx";
+import { formatCount } from "../../utils/format.js";
 
 export default function YouTubeLookup() {
   const [url, setUrl] = useState("");

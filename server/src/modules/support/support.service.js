@@ -2,7 +2,7 @@ import { z } from "zod";
 import { transaction } from "../../config/database.js";
 import { adminRole } from "../../utils/domain.js";
 import { id, fail } from "../../shared/http.js";
-import { notify, emitUser, emitAdmin } from "../../socket/index.js";
+import { notify, notifyAdmins, emitUser, emitAdmin } from "../../socket/index.js";
 import * as repo from "./support.repository.js";
 import * as schemas from "./support.schema.js";
 const body = (req, schema) => schema.parse(req.body);
@@ -25,7 +25,18 @@ export async function listSupport(req) {
 }
 export async function createSupport(req) {
   const b = body(req, schemas.createSupportBody);
-  await repo.createSupportQuery1([req.user.id, b.subject, b.message]);
+  await transaction(async (db) => {
+    const result = await repo.createSupportQuery1(
+      [req.user.id, b.subject, b.message],
+      db,
+    );
+    await notifyAdmins(
+      db,
+      "support",
+      `New support ticket from ${req.user.name}: ${b.subject}`,
+      result.insertId,
+    );
+  });
   emitAdmin(req);
   return reply(true, 201);
 }

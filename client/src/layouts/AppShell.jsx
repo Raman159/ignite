@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Routes,
   Route,
+  Link,
   NavLink,
   Navigate,
   useLocation,
@@ -21,12 +23,11 @@ import {
   Lightbulb,
   ShieldCheck,
 } from "lucide-react";
-import { post } from "../api/client.js";
+import { api, post } from "../api/client.js";
 import { isAdmin, eligible } from "../utils/format.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAction } from "../hooks/useAction.js";
 import { ErrorBox, Loading } from "../components/ui.jsx";
-import { Logo } from "../components/Logo.jsx";
 import { Dashboard } from "../pages/workspace/Dashboard.jsx";
 import { Profile } from "../pages/workspace/Profile.jsx";
 import { Creators } from "../pages/workspace/Creators.jsx";
@@ -46,7 +47,6 @@ const navItems = [
   ["Campaigns", "campaigns", Megaphone],
   ["Messages", "messages", MessageCircle],
   ["Quote requests", "quotes", FileText],
-  ["Notifications", "notifications", Bell],
   ["Ideas", "ideas", Lightbulb],
   ["Support", "support", LifeBuoy],
   ["Manage users", "users", ShieldCheck],
@@ -56,9 +56,13 @@ const navItems = [
 export function AppShell() {
   const { user, loading, error, logout, live, refresh } = useAuth(),
     [mobile, setMobile] = useState(false),
-    a = useAction(),
-    [link, setLink] = useState("");
+    a = useAction();
   const loc = useLocation();
+  const unread = useQuery({
+    queryKey: ["notification-unread-count"],
+    queryFn: () => api("/notifications/unread-count"),
+    enabled: Boolean(user && eligible(user)),
+  });
   useEffect(() => setMobile(false), [loc.pathname]);
   if (loading) return <Loading />;
   if (!user)
@@ -94,7 +98,20 @@ export function AppShell() {
       <aside
         className={`${mobile ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 w-64 flex-col border-r bg-white p-5 lg:flex`}
       >
-        <Logo />
+        <Link
+          to="/"
+          aria-label="Ignite home"
+          className="flex items-center gap-2 text-2xl font-black tracking-tight"
+        >
+          <img
+            src="/logo.png"
+            alt=""
+            className="h-9 w-9 object-contain"
+          />
+          <span>
+            ignite<span className="text-accent">.</span>
+          </span>
+        </Link>
         <p className="eyebrow mb-3 mt-10">
           {user.role.replaceAll("_", " ")} workspace
         </p>
@@ -147,6 +164,27 @@ export function AppShell() {
               />
               {live ? "Live" : "Offline"}
             </span>
+            {approved && (
+              <NavLink
+                to="/app/notifications"
+                aria-label={
+                  unread.data?.count > 0
+                    ? `${unread.data.count} unread notifications`
+                    : "Notifications"
+                }
+                title="Notifications"
+                className={({ isActive }) =>
+                  `relative grid h-9 w-9 place-items-center rounded-lg ${isActive ? "bg-orange-50 text-accent" : "text-muted hover:bg-gray-100"}`
+                }
+              >
+                <Bell size={20} />
+                {unread.data?.count > 0 && (
+                  <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-4 text-white">
+                    {unread.data.count > 99 ? "99+" : unread.data.count}
+                  </span>
+                )}
+              </NavLink>
+            )}
             <span className="grid h-9 w-9 place-items-center rounded-full bg-orange-100 font-bold text-accent">
               {user.name[0].toUpperCase()}
             </span>
@@ -170,18 +208,12 @@ export function AppShell() {
                   className="btn-primary"
                   onClick={() =>
                     a.run(async () => {
-                      const r = await post("/auth/resend");
-                      setLink(r.devLink || "");
+                      await post("/auth/resend");
                     })
                   }
                 >
                   Resend verification
                 </button>
-              )}
-              {link && (
-                <a href={link} className="ml-3 link">
-                  Open development verification link
-                </a>
               )}
               <ErrorBox error={a.error} />
             </div>

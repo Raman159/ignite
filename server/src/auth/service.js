@@ -5,6 +5,7 @@ import { z } from 'zod';
 import nodemailer from 'nodemailer';
 import { config } from '../config/env.js';
 import { transaction } from '../config/database.js';
+import { fail } from '../shared/http.js';
 export const cookie = 'ignite_session';
 export const opts = {
   httpOnly: true,
@@ -46,6 +47,11 @@ export async function startSession(res, user) {
   });
 }
 export async function issueToken(user, purpose) {
+  const developmentResetLink = !config.smtp.host &&
+    !config.production &&
+    purpose === 'reset';
+  if (!config.smtp.host && !developmentResetLink)
+    fail(503, 'Email delivery is not configured.');
   const raw = randomBytes(32).toString('hex');
   await transaction(async c => {
     await repo.serviceQuery3([user.id], c);
@@ -54,10 +60,7 @@ export async function issueToken(user, purpose) {
   });
   const url = new URL(purpose === 'verify' ? '/verify-email' : '/reset-password', config.origin);
   url.searchParams.set('token', raw);
-  if (!config.smtp.host) {
-    if (!config.production) return url.href;
-    throw Error('SMTP missing');
-  }
+  if (developmentResetLink) return url.href;
   const transport = nodemailer.createTransport({
     host: config.smtp.host,
     port: config.smtp.port,
@@ -68,11 +71,17 @@ export async function issueToken(user, purpose) {
       pass: config.smtp.pass
     } : undefined
   });
-  await transport.sendMail({
-    from: config.smtp.from,
-    to: user.email,
-    subject: purpose === 'verify' ? 'Verify your Ignite email' : 'Reset your Ignite password',
-    text: `Open this link within 60 minutes: ${url.href}`
-  });
+  try {
+    await transport.sendMail({
+      from: config.smtp.from,
+      to: user.email,
+      subject: purpose === 'verify' ? 'Verify your Ignite email' : 'Reset your Ignite password',
+      text: `Open this link within 60 minutes: ${url.href}`
+    });
+  } catch (error) {
+    if (purpose === 'verify')
+      fail(503, 'Verification email could not be sent. Please try again later.');
+    throw error;
+  }
   return undefined;
 }

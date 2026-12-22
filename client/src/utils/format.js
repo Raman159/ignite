@@ -10,4 +10,5 @@ export const money = n => new Intl.NumberFormat('en-NP', {
   currency: 'NPR',
   maximumFractionDigits: 0
 }).format(n);
+export const formatCount = v => v == null || !/^\d+$/.test(String(v)) ? 'Unavailable' : BigInt(v).toLocaleString('en-NP');
 export const errorText = e => e?.message || String(e);

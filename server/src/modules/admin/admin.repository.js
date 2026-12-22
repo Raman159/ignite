@@ -15,3 +15,7 @@ export const updateUserQuery2 = (args = [], db) =>
   );
 export const updateUserQuery3 = (args = [], db) =>
   rows("DELETE FROM sessions WHERE user_id=?", args, db);
+export const deleteCreatorQuery1 = (args = [], db) =>
+  one("SELECT id,role FROM users WHERE id=? FOR UPDATE", args, db);
+export const deleteCreatorQuery2 = (args = [], db) =>
+  rows("DELETE FROM users WHERE id=? AND role='ugc_creator'", args, db);

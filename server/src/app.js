@@ -10,17 +10,24 @@ import { auth } from "./auth/routes.js";
 import { social, callbacks } from "./modules/social/routes.js";
 import { api } from "./shared/index.js";
 import { requestSecurity } from "./middlewares/requestSecurity.js";
+import { cors } from "./middlewares/cors.js";
 import { errorHandler, wrap } from "./shared/http.js";
 export function createApp() {
   const app = express();
   if (config.production) app.set("trust proxy", 1);
   app.disable("x-powered-by");
+  app.use((req, res, next) => {
+    if (req.method === "OPTIONS")
+      console.info("[cors] OPTIONS reached Express:", req.path);
+    next();
+  });
+  app.use(cors);
   app.use(
     helmet({
       contentSecurityPolicy: config.production
         ? {
             directives: {
-              connectSrc: ["'self'", config.origin],
+              connectSrc: ["'self'", ...config.corsOrigins],
               scriptSrc: ["'self'"],
               imgSrc: [
                 "'self'",

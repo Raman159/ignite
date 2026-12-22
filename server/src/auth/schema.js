@@ -21,3 +21,7 @@ export const controllerInput5 = z.object({
   token: z.string().regex(/^[a-f0-9]{64}$/),
   password
 });
+export const controllerInput6 = z.object({
+  currentPassword: z.string().min(1).max(72).refine(s => Buffer.byteLength(s) <= 72),
+  newPassword: password
+});

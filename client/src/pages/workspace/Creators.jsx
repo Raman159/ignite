@@ -12,7 +12,7 @@ import {
   PageTitle,
   Pagination,
 } from "../../components/ui.jsx";
-import { formatCount } from "../creator/Social.jsx";
+import { formatCount } from "../../utils/format.js";
 export function Creators() {
   const { user } = useAuth(),
     nav = useNavigate(),
@@ -166,6 +166,21 @@ export function Creators() {
                           >
                             {a.provider}: {formatCount(a.followers)}
                           </span>
+                        ))}
+                      </div>
+                    )}
+                    {!!c.social_links?.length && (
+                      <div className="mb-4 flex flex-wrap gap-2">
+                        {c.social_links.map((link) => (
+                          <a
+                            className="rounded-lg bg-orange-50 px-2 py-1 text-xs capitalize text-accent underline"
+                            href={link.url}
+                            key={link.provider}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
+                            {link.provider}
+                          </a>
                         ))}
                       </div>
                     )}

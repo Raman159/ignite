@@ -16,6 +16,7 @@ auth.post('/register', limited, controller.register);
 auth.post('/login', limited, controller.login);
 auth.get('/me', requireAuth, controller.me);
 auth.post('/logout', requireAuth, controller.logout);
+auth.post('/change-password', limited, requireAuth, controller.changePassword);
 auth.post('/resend', limited, requireAuth, controller.resend);
 auth.post('/verify', limited, controller.verify);
 auth.post('/forgot', limited, controller.forgot);

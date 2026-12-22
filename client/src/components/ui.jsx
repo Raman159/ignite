@@ -1,6 +1,7 @@
 import React from "react";
 import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { errorText } from "../utils/format.js";
+import { errorWasToasted } from "../utils/toast.js";
 
 export function Button({
   variant = "primary",
@@ -31,7 +32,7 @@ export function Button({
 }
 
 export function ErrorBox({ error }) {
-  return error ? (
+  return error && !errorWasToasted(error) ? (
     <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
       {errorText(error)}
     </div>

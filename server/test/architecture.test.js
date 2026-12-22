@@ -31,6 +31,7 @@ test("all existing endpoint registrations survive the module split", () => {
     "POST /conversations/:id/messages",
     "POST /conversations/:id/read",
     "GET /notifications",
+    "GET /notifications/unread-count",
     "POST /notifications/read",
     "GET /quotes",
     "POST /quotes",
@@ -48,16 +49,31 @@ test("all existing endpoint registrations survive the module split", () => {
     "POST /ideas",
     "GET /admin/users",
     "PATCH /admin/users/:id",
+    "DELETE /admin/users/:id",
     "GET /influencers",
+    "GET /influencers/:id/work",
+    "GET /influencers/:id/videos",
+    "POST /influencers/:id/videos/refresh",
     "POST /admin/influencers",
     "PATCH /admin/influencers/:id",
+    "DELETE /admin/influencers/:id",
     "POST /admin/influencers/:id/accounts",
+    "PATCH /admin/influencers/:id/accounts/:accountId/auto-refresh",
+    "POST /admin/influencers/:id/accounts/:accountId/refresh",
+    "POST /admin/influencers/apify-import",
     "POST /admin/influencers/import",
+    "POST /admin/influencers/refresh",
+    "POST /admin/influencers/:id/refresh",
+    "PATCH /admin/influencers/:id/auto-refresh",
     "DELETE /admin/influencers/:id/accounts/:accountId",
+    "POST /youtube/lookup",
   ];
   assert.deepEqual(list(api).sort(), expected.sort());
-  assert.equal(list(auth).length, 8);
-  assert.equal(list(social).length, 5);
+  assert.equal(list(auth).length, 9);
+  assert.ok(list(auth).includes("POST /change-password"));
+  assert.equal(list(social).length, 7);
+  assert.ok(list(social).includes("GET /links"));
+  assert.ok(list(social).includes("PUT /links"));
   assert.deepEqual(list(callbacks), ["GET /:provider/callback"]);
 });
 test("HTTP smoke test: authentication, approval, role and origin boundaries; mocked SQL", async (t) => {
@@ -78,6 +94,8 @@ test("HTTP smoke test: authentication, approval, role and origin boundaries; moc
       return [[{ ...user, approved_at: approved ? "2026-01-01" : null }], []];
     if (sql.includes("FROM industries ORDER BY name"))
       return [[{ id: 1, name: "Arts" }], []];
+    if (sql.includes("SELECT COUNT(*) count FROM notifications"))
+      return [[{ count: "3" }], []];
     if (sql.includes("SELECT COUNT(*) total FROM influencers i"))
       return [[{ total: 0 }], []];
     if (sql.includes("SELECT i.id,i.name,i.bio")) {
@@ -119,7 +137,23 @@ test("HTTP smoke test: authentication, approval, role and origin boundaries; moc
     total: 0,
     page: 1,
   });
+  const unread = await get("/api/v1/notifications/unread-count");
+  assert.equal(unread.status, 200);
+  assert.deepEqual((await unread.json()).data, { count: 3 });
   assert.equal((await get("/api/v1/admin/users")).status, 403);
+  assert.equal(
+    (
+      await fetch(url + "/api/v1/admin/users/1", {
+        method: "DELETE",
+        headers: {
+          ...headers,
+          "X-Ignite-Request": "1",
+          origin: "https://ignitecreatormarketing.com",
+        },
+      })
+    ).status,
+    403,
+  );
   assert.equal((await get("/api/v1/influencers")).status, 403);
   const postDir = (p, body) =>
     fetch(url + p, {
@@ -128,7 +162,7 @@ test("HTTP smoke test: authentication, approval, role and origin boundaries; moc
         ...headers,
         "Content-Type": "application/json",
         "X-Ignite-Request": "1",
-        origin: "http://localhost:5173",
+        origin: "https://ignitecreatormarketing.com",
       },
       body: JSON.stringify(body),
     });

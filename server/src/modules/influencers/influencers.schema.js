@@ -8,20 +8,41 @@ const optionalText = (max) =>
     .max(max)
     .nullish()
     .transform((v) => v || null);
+const categories = z
+  .array(z.string().trim().min(1).max(100))
+  .max(20)
+  .superRefine((values, ctx) => {
+    if (new Set(values).size !== values.length)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Categories must be unique.",
+      });
+  });
+const platforms = z
+  .array(provider)
+  .max(4)
+  .superRefine((values, ctx) => {
+    if (new Set(values).size !== values.length)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Platforms must be unique.",
+      });
+  });
 const handle = z
   .string()
   .trim()
   .regex(/^@?[A-Za-z0-9_.-]{1,100}$/)
   .nullish()
   .transform((v) => (v ? v.replace(/^@/, "").toLowerCase() : null));
-const profileUrl = z
+const httpsUrl = z
   .string()
   .url()
   .max(500)
   .refine((v) => {
     const u = new URL(v);
     return u.protocol === "https:" && !u.username && !u.password;
-  }, "Use a valid HTTPS URL")
+  }, "Use a valid HTTPS URL");
+const profileUrl = httpsUrl
   .nullish()
   .transform((v) => v || null);
 const followers = z
@@ -40,11 +61,40 @@ const fields = {
   name: z.string().trim().min(1).max(160),
   bio: optionalText(3000),
   category: optionalText(100),
+  categories: categories.optional(),
   location: optionalText(160),
+  pr_package_available: z.boolean().optional(),
+  pr_package_location: optionalText(160),
+  tiktok_work_url: profileUrl,
+  instagram_reels_url: profileUrl,
+  work_url: profileUrl,
+  profile_image_provider: provider.nullable().optional(),
 };
-export const create = z.object({ ...fields, account: account.optional() });
+export const links = z.array(
+  z.object({ provider, profile_url: httpsUrl.nullable() }).strict(),
+).max(4).superRefine((values, ctx) => {
+  const seen = new Set();
+  for (const [index, value] of values.entries()) {
+    if (seen.has(value.provider))
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [index, "provider"],
+        message: "Only one URL per platform is allowed.",
+      });
+    seen.add(value.provider);
+  }
+});
+export const create = z.object({
+  ...fields,
+  account: account.optional(),
+  accounts: links.optional(),
+});
 export const update = z
-  .object({ ...fields, active: z.boolean() })
+  .object({
+    ...fields,
+    active: z.boolean(),
+    accounts: links.optional(),
+  })
   .partial()
   .refine((v) => Object.keys(v).length > 0);
 export const lookup = z.object({
@@ -62,11 +112,52 @@ export const lookup = z.object({
     ),
   influencerId: id.optional(),
 });
-export const query = z.object({
+export const query = z
+  .object({
   q: z.string().max(100).default(""),
   platform: provider.optional(),
+  platforms: z.preprocess(
+    (value) =>
+      value === undefined ? undefined : Array.isArray(value) ? value : [value],
+    platforms.optional(),
+  ),
+  categories: z.preprocess(
+    (value) =>
+      value === undefined ? undefined : Array.isArray(value) ? value : [value],
+    categories.optional(),
+  ),
+  location: z.string().trim().max(160).optional(),
+  prAvailability: z.enum(["available", "unavailable"]).optional(),
+  prLocation: z.string().trim().max(160).optional(),
+  minFollowers: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(Number.MAX_SAFE_INTEGER)
+    .optional(),
+  maxFollowers: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(Number.MAX_SAFE_INTEGER)
+    .optional(),
+  hasWorkSamples: z.enum(["yes", "no"]).optional(),
+  sort: z.enum(["name", "followers"]).default("name"),
+  archived: z.enum(["true", "false"]).optional(),
   page: z.coerce.number().int().min(1).max(10000).default(1),
-});
+})
+  .superRefine((value, ctx) => {
+    if (
+      value.minFollowers !== undefined &&
+      value.maxFollowers !== undefined &&
+      value.minFollowers > value.maxFollowers
+    )
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["maxFollowers"],
+        message: "Maximum followers must be greater than or equal to minimum followers.",
+      });
+  });
 
 export const autoRefreshToggle = z.object({
   enabled: z.boolean(),

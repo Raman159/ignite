@@ -13,6 +13,10 @@ const reply = (data, status = 200) => ({
 export async function listNotifications(req) {
   return reply(await repo.listNotificationsQuery1([req.user.id]));
 }
+export async function unreadNotifications(req) {
+  const [result] = await repo.unreadNotificationsQuery1([req.user.id]);
+  return reply({ count: Number(result.count) });
+}
 export async function markNotificationsRead(req) {
   await repo.markNotificationsReadQuery1([req.user.id]);
   emitUser(req, req.user.id, "notification:new", {});

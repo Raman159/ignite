@@ -28,6 +28,27 @@ export const listAccounts = wrap(async (req, res) => {
     })),
   });
 });
+export const getCreatorLinks = wrap(async (req, res) => {
+  const links = await repo.creatorLinksQuery1([req.user.id]);
+  ok(res, {
+    facebook: links?.facebook_url || "",
+    instagram: links?.instagram_url || "",
+    tiktok: links?.tiktok_url || "",
+    youtube: links?.youtube_url || "",
+  });
+});
+export const saveCreatorLinks = wrap(async (req, res) => {
+  const links = schemas.creatorSocialLinksBody.parse(req.body);
+  await repo.creatorLinksQuery2([
+    req.user.id,
+    links.facebook || null,
+    links.instagram || null,
+    links.tiktok || null,
+    links.youtube || null,
+  ]);
+  req.app.get("io").emit("social:discovery-updated");
+  ok(res, true);
+});
 export const connect = wrap(async (req, res) => {
   const p = provider(req);
   if (!enabled(p))

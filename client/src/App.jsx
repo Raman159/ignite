@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { qc } from "./config/queryClient.js";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { AppShell } from "./layouts/AppShell.jsx";
+import { ToastViewport } from "./components/ToastViewport.jsx";
 import { Landing } from "./pages/public/Landing.jsx";
 import { AuthPage } from "./pages/auth/AuthPage.jsx";
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
     <QueryClientProvider client={qc}>
       <BrowserRouter>
         <AuthProvider>
+          <ToastViewport />
           <Routes>
             <Route path="/" element={<Landing />} />
             {[

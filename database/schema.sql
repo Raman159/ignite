@@ -187,6 +187,18 @@ CREATE TABLE
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE
+    IF NOT EXISTS creator_social_links (
+        user_id BIGINT UNSIGNED PRIMARY KEY,
+        facebook_url VARCHAR(500) NULL,
+        instagram_url VARCHAR(500) NULL,
+        tiktok_url VARCHAR(500) NULL,
+        youtube_url VARCHAR(500) NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE
     IF NOT EXISTS social_metrics_history (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         account_id BIGINT UNSIGNED NOT NULL,
@@ -224,7 +236,14 @@ CREATE TABLE
         name VARCHAR(160) NOT NULL,
         bio TEXT NULL,
         category VARCHAR(100) NULL,
+        categories JSON NULL,
         location VARCHAR(160) NULL,
+        pr_package_available BOOLEAN NOT NULL DEFAULT FALSE,
+        pr_package_location VARCHAR(160) NULL,
+        tiktok_work_url VARCHAR(500) NULL,
+        instagram_reels_url VARCHAR(500) NULL,
+        work_url VARCHAR(500) NULL,
+        profile_image_provider ENUM ('facebook', 'instagram', 'tiktok', 'youtube') NULL,
         active BOOLEAN NOT NULL DEFAULT TRUE,
         created_by BIGINT UNSIGNED NULL,
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -242,11 +261,13 @@ CREATE TABLE
         SET
             ascii COLLATE ascii_bin NULL,
             handle VARCHAR(100) NULL,
+        display_name VARCHAR(160) NULL,
             profile_url VARCHAR(500) NULL,
             profile_image_url VARCHAR(500) NULL,
             followers BIGINT UNSIGNED NULL,
             source ENUM ('manual', 'api') NOT NULL DEFAULT 'manual',
             fetched_at DATETIME NULL,
+            auto_refresh_enabled BOOLEAN NOT NULL DEFAULT TRUE,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             UNIQUE (provider, external_id),
@@ -254,4 +275,37 @@ CREATE TABLE
             UNIQUE (influencer_id, provider),
             FOREIGN KEY (influencer_id) REFERENCES influencers (id) ON DELETE CASCADE,
             INDEX (provider, followers)
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE
+    IF NOT EXISTS influencer_videos (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        influencer_id BIGINT UNSIGNED NOT NULL,
+        platform ENUM ('instagram', 'tiktok') NOT NULL,
+        video_id VARCHAR(191) CHARACTER
+        SET
+            ascii COLLATE ascii_bin NOT NULL,
+            video_url VARCHAR(1000) NOT NULL,
+            thumbnail_url VARCHAR(1000) NULL,
+            caption TEXT NULL,
+            views BIGINT UNSIGNED NULL,
+            likes BIGINT UNSIGNED NULL,
+            published_at DATETIME NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE (influencer_id, platform, video_id),
+            FOREIGN KEY (influencer_id) REFERENCES influencers (id) ON DELETE CASCADE,
+            INDEX (influencer_id, platform, published_at)
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE
+    IF NOT EXISTS influencer_video_syncs (
+        influencer_id BIGINT UNSIGNED NOT NULL,
+        platform ENUM ('instagram', 'tiktok') NOT NULL,
+        source_url VARCHAR(500) NULL,
+        last_attempted_at DATETIME NULL,
+        last_succeeded_at DATETIME NULL,
+        last_error VARCHAR(500) NULL,
+        PRIMARY KEY (influencer_id, platform),
+        FOREIGN KEY (influencer_id) REFERENCES influencers (id) ON DELETE CASCADE
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

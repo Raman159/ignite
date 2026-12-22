@@ -12,6 +12,12 @@ try {
     "004_influencer_profile_image.sql",
     "004_apify_refresh.sql",
     "005_widen_image_url.sql",
+    "006_influencer_profile_details.sql",
+    "007_influencer_videos.sql",
+    "008_influencer_profile_image_provider.sql",
+    "009_influencer_account_display_name.sql",
+    "010_creator_social_links.sql",
+    "012_influencer_categories.sql",
   ]) {
     await c.query(
       await readFile(

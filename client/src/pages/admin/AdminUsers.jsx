@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { patch } from "../../api/client.js";
+import { api, patch } from "../../api/client.js";
 import { useData } from "../../hooks/useData.js";
 import { useAction } from "../../hooks/useAction.js";
 import {
@@ -69,7 +69,7 @@ export function AdminUsers() {
                         {u.active ? "Active" : "Suspended"}
                       </td>
                       <td className="p-4">
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           {u.role !== "super_admin" && u.role !== "admin" && (
                             <button
                               className="btn-light whitespace-nowrap"
@@ -105,6 +105,26 @@ export function AdminUsers() {
                               }
                             >
                               {u.active ? "Suspend" : "Activate"}
+                            </button>
+                          )}
+                          {u.role === "ugc_creator" && (
+                            <button
+                              className="btn-light whitespace-nowrap text-red-700"
+                              disabled={a.busy}
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    `Permanently delete ${u.name}'s UGC creator account? This cannot be undone.`,
+                                  )
+                                )
+                                  a.run(() =>
+                                    api(`/admin/users/${u.id}`, {
+                                      method: "DELETE",
+                                    }),
+                                  );
+                              }}
+                            >
+                              Delete creator
                             </button>
                           )}
                         </div>

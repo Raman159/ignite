@@ -10,8 +10,7 @@ export function AuthPage({ mode }) {
     [params] = useSearchParams(),
     a = useAction(),
     { refresh } = useAuth();
-  const [message, setMessage] = useState(""),
-    [link, setLink] = useState("");
+  const [message, setMessage] = useState("");
   const register = mode === "register",
     reset = mode === "reset-password",
     verify = mode === "verify-email",
@@ -50,14 +49,18 @@ export function AuthPage({ mode }) {
         setMessage("If the email exists, reset instructions have been sent.");
         return;
       }
-      const r = await post(register ? "/auth/register" : "/auth/login", f);
+      const response = await post(
+        register ? "/auth/register" : "/auth/login",
+        f,
+      );
       await refresh();
-      if (r.devLink) {
-        setLink(r.devLink);
+      if (register && response.mailError) {
         setMessage(
-          "Development mode: use the link below to verify your email.",
+          "Your account was created, but the verification email could not be sent. You can try again from your workspace.",
         );
-      } else nav("/app");
+        return;
+      }
+      nav("/app");
     });
   }
   return (
@@ -91,11 +94,6 @@ export function AuthPage({ mode }) {
               <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">
                 {message}
               </p>
-            )}
-            {link && (
-              <a className="link" href={link}>
-                Verify email (development only)
-              </a>
             )}
             {register && (
               <>
@@ -141,7 +139,7 @@ export function AuthPage({ mode }) {
               </Field>
             )}
             <button
-              disabled={a.busy || Boolean(message && !link)}
+              disabled={a.busy || Boolean(message)}
               className="btn-primary"
             >
               {verify
@@ -154,12 +152,12 @@ export function AuthPage({ mode }) {
                       ? "Create account"
                       : "Sign in"}
             </button>
-            {link && (
-              <Link to="/app" className="btn-light">
-                Continue to workspace
-              </Link>
-            )}
           </form>
+          {((verify && message) || (register && message)) && (
+            <Link to="/app" className="btn-light mt-3 block text-center">
+              Continue to workspace
+            </Link>
+          )}
           <div className="mt-5 flex flex-wrap gap-4 text-sm">
             <Link className="link" to="/login">
               Sign in

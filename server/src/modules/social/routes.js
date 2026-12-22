@@ -12,6 +12,8 @@ const limit = rateLimit({
 export const social = Router();
 social.use(requireAuth, approved, requireRole("ugc_creator"));
 social.get("/", controller.listAccounts);
+social.get("/links", controller.getCreatorLinks);
+social.put("/links", limit, controller.saveCreatorLinks);
 social.post("/:provider/connect", limit, controller.connect);
 social.post("/:provider/refresh", limit, controller.refresh);
 social.post("/:provider/disconnect", limit, controller.disconnectAccount);

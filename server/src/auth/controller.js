@@ -5,22 +5,34 @@ import { transaction } from '../config/database.js';
 import { publicUser } from '../utils/domain.js';
 import { wrap, fail, ok } from '../shared/http.js';
 import { cookie, opts, digest, startSession, issueToken } from './service.js';
+import { notifyAdmins } from '../socket/index.js';
 export const register = wrap(async (req, res) => {
   const b = schemas.controllerInput1.parse(req.body);
-  const r = await repo.controllerQuery1([b.name, b.email, await bcrypt.hash(b.password, 12), b.role]);
-  const u = await repo.controllerQuery2([r.insertId]);
+  const passwordHash = await bcrypt.hash(b.password, 12);
+  const u = await transaction(async db => {
+    const r = await repo.controllerQuery1(
+      [b.name, b.email, passwordHash, b.role],
+      db,
+    );
+    const user = await repo.controllerQuery2([r.insertId], db);
+    await notifyAdmins(
+      db,
+      'account',
+      `New ${b.role.replaceAll('_', ' ')} registration from ${user.name} is awaiting admin review.`,
+      user.id,
+    );
+    return user;
+  });
   await startSession(res, u);
   req.app.get('io')?.to('admin').emit('admin:changed');
-  let devLink,
-    mailError = false;
+  let mailError = false;
   try {
-    devLink = await issueToken(u, 'verify');
+    await issueToken(u, 'verify');
   } catch {
     mailError = true;
   }
   ok(res, {
     user: publicUser(u),
-    devLink,
     mailError
   }, 201);
 });
@@ -40,11 +52,33 @@ export const logout = wrap(async (req, res) => {
   req.app.get('io')?.in('session:' + req.user.session_id).disconnectSockets(true);
   ok(res, true);
 });
+export const changePassword = wrap(async (req, res) => {
+  const b = schemas.controllerInput6.parse(req.body);
+  const sessions = await transaction(async c => {
+    const user = await repo.controllerQuery13([req.user.id], c);
+    if (!user) fail(404, 'User not found.');
+    if (!(await bcrypt.compare(b.currentPassword, user.password_hash)))
+      fail(400, 'Current password is incorrect.');
+    if (await bcrypt.compare(b.newPassword, user.password_hash))
+      fail(400, 'Choose a password different from your current password.');
+    const hash = await bcrypt.hash(b.newPassword, 12);
+    const otherSessions = await repo.controllerQuery15(
+      [req.user.id, req.user.session_id],
+      c
+    );
+    await repo.controllerQuery14([hash, req.user.id], c);
+    await repo.controllerQuery16([req.user.id, req.user.session_id], c);
+    await repo.controllerQuery17([req.user.id], c);
+    return otherSessions;
+  });
+  for (const session of sessions)
+    req.app.get('io')?.in('session:' + session.id).disconnectSockets(true);
+  ok(res, true);
+});
 export const resend = wrap(async (req, res) => {
   if (req.user.email_verified_at) return ok(res, {});
-  ok(res, {
-    devLink: await issueToken(req.user, 'verify')
-  });
+  await issueToken(req.user, 'verify');
+  ok(res, { sent: true });
 });
 export const verify = wrap(async (req, res) => {
   const {

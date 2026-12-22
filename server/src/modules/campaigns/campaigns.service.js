@@ -22,7 +22,7 @@ export async function listCampaigns(req) {
           ? ""
           : u.role === "company"
             ? "WHERE c.brand_id=?"
-            : "WHERE (c.status='published' AND c.deadline>=UTC_DATE()) OR EXISTS(SELECT 1 FROM campaign_applications a WHERE a.campaign_id=c.id AND a.creator_id=?)") +
+            : "WHERE c.status NOT IN ('completed','cancelled') AND ((c.status='published' AND c.deadline>=UTC_DATE()) OR EXISTS(SELECT 1 FROM campaign_applications a WHERE a.campaign_id=c.id AND a.creator_id=?))") +
         " ORDER BY c.id DESC LIMIT 100",
       adminRole(u.role) ? [] : [u.id],
     ),
@@ -47,14 +47,33 @@ export async function createCampaign(req) {
 }
 export async function updateCampaign(req) {
   const { status } = body(req, schemas.updateCampaignBody);
-  await transaction(async (db) => {
+  const result = await transaction(async (db) => {
     const c = await repo.updateCampaignQuery1([param(req), req.user.id], db);
     if (!c) fail(404, "Campaign not found.");
     if (!canTransition(c.status, status))
       fail(409, "Invalid status transition.");
     await repo.updateCampaignQuery2([status, c.id], db);
+    const recipients =
+      status === "published"
+        ? await repo.campaignRecipientsQuery1([], db)
+        : status === "completed" || status === "cancelled"
+          ? await repo.campaignRecipientsQuery2([c.id], db)
+          : [];
+    for (const recipient of recipients)
+      await notify(
+        db,
+        recipient.id,
+        "campaign",
+        status === "published"
+          ? `New campaign: ${c.title} has been published.`
+          : `Campaign "${c.title}" is ${status}.`,
+        c.id,
+      );
+    return recipients;
   });
   req.app.get("io").emit("campaign:changed", {});
+  for (const recipient of result)
+    emitUser(req, recipient.id, "notification:new", {});
   emitAdmin(req);
   return reply(true);
 }

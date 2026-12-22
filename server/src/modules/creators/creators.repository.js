@@ -1,4 +1,10 @@
 import { rows, one } from "../../config/database.js";
+const linkColumns = {
+  facebook: "facebook_url",
+  instagram: "instagram_url",
+  tiktok: "tiktok_url",
+  youtube: "youtube_url",
+};
 export async function searchCreators({ q, industry, platform, sort, p }) {
   const where =
     "u.role='ugc_creator' AND u.active=1 AND u.approved_at IS NOT NULL AND u.email_verified_at IS NOT NULL AND (u.name LIKE ? OR COALESCE(u.bio,'') LIKE ? OR COALESCE(u.district,'') LIKE ?)" +
@@ -6,7 +12,7 @@ export async function searchCreators({ q, industry, platform, sort, p }) {
       ? " AND EXISTS(SELECT 1 FROM user_industries ui WHERE ui.user_id=u.id AND ui.industry_id=?)"
       : "") +
     (platform
-      ? " AND EXISTS(SELECT 1 FROM social_accounts sa WHERE sa.user_id=u.id AND sa.provider=? AND sa.status='connected')"
+      ? ` AND (EXISTS(SELECT 1 FROM social_accounts sa WHERE sa.user_id=u.id AND sa.provider=? AND sa.status='connected') OR EXISTS(SELECT 1 FROM creator_social_links csl WHERE csl.user_id=u.id AND csl.${linkColumns[platform]} IS NOT NULL))`
       : "");
   const args = [
     `%${q}%`,
@@ -29,5 +35,10 @@ export async function searchCreators({ q, industry, platform, sort, p }) {
 export const findSocialAccounts = (ids) =>
   rows(
     `SELECT user_id,provider,metrics,synced_at FROM social_accounts WHERE status='connected' AND user_id IN (${ids.map(() => "?").join(",")})`,
+    ids,
+  );
+export const findCreatorSocialLinks = (ids) =>
+  rows(
+    `SELECT user_id,facebook_url,instagram_url,tiktok_url,youtube_url FROM creator_social_links WHERE user_id IN (${ids.map(() => "?").join(",")})`,
     ids,
   );

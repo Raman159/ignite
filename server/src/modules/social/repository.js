@@ -5,6 +5,18 @@ export const controllerQuery1 = (args = [], db) =>
     args,
     db,
   );
+export const creatorLinksQuery1 = (args = [], db) =>
+  one(
+    "SELECT facebook_url,instagram_url,tiktok_url,youtube_url FROM creator_social_links WHERE user_id=?",
+    args,
+    db,
+  );
+export const creatorLinksQuery2 = (args = [], db) =>
+  rows(
+    "INSERT INTO creator_social_links(user_id,facebook_url,instagram_url,tiktok_url,youtube_url) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE facebook_url=VALUES(facebook_url),instagram_url=VALUES(instagram_url),tiktok_url=VALUES(tiktok_url),youtube_url=VALUES(youtube_url)",
+    args,
+    db,
+  );
 export const controllerQuery2 = (args = [], db) =>
   rows(
     "INSERT INTO oauth_states(state_hash,user_id,session_id,provider,verifier,expires_at) VALUES(?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 10 MINUTE))",

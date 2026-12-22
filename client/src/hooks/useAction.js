@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { showErrorToast } from "../utils/toast.js";
 export function useAction() {
   const [error, setError] = useState(null),
     [busy, setBusy] = useState(false);
@@ -16,6 +17,7 @@ export function useAction() {
         return v;
       } catch (e) {
         setError(e);
+        showErrorToast(e);
         return undefined;
       } finally {
         setBusy(false);

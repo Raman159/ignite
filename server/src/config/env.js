@@ -4,10 +4,36 @@ dotenv.config({
   path: fileURLToPath(new URL('../../.env', import.meta.url))
 });
 const e = process.env;
+function normalizeOrigin(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Origins must be valid HTTP or HTTPS origins.");
+  }
+  if (
+    !["http:", "https:"].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  )
+    throw new Error("Origins must be valid HTTP or HTTPS origins.");
+  return url.origin;
+}
+const origin = normalizeOrigin(e.APP_ORIGIN || "http://localhost:5173");
+const configuredOrigins = (e.CORS_ORIGINS || "")
+  .split(",")
+  .map((value) => value.trim())
+  .filter(Boolean);
 export const config = {
   production: e.NODE_ENV === 'production',
   port: Number(e.PORT || 5000),
-  origin: e.APP_ORIGIN || 'http://localhost:5173',
+  origin,
+  corsOrigins: [...new Set(
+    (configuredOrigins.length ? configuredOrigins : [origin]).map(normalizeOrigin),
+  )],
   secret: e.JWT_SECRET,
   db: {
     host: e.DB_HOST || '127.0.0.1',
@@ -31,6 +57,7 @@ export const config = {
 };
 export function checkConfig() {
   if (!config.secret || config.secret.length < 32 || config.secret.startsWith('replace-')) throw Error('Set a strong JWT_SECRET in server/.env');
-  if (config.production && (!config.origin.startsWith('https://') || !config.smtp.host)) throw Error('Production requires HTTPS APP_ORIGIN and SMTP');
+  if (!config.corsOrigins.includes(config.origin)) throw Error("CORS_ORIGINS must include APP_ORIGIN.");
+  if (config.production && (!config.origin.startsWith('https://') || config.corsOrigins.some((origin) => !origin.startsWith("https://")) || !config.smtp.host)) throw Error('Production requires HTTPS APP_ORIGIN, HTTPS CORS_ORIGINS, and SMTP');
   console.log('[config] YOUTUBE_API_KEY:', e.YOUTUBE_API_KEY ? 'set' : 'NOT SET — YouTube lookup will return 503');
 }

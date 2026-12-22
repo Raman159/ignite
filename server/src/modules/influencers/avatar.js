@@ -12,6 +12,8 @@ const allowedImageDomains = [
   "facebook.com",
   "fbsbx.com",
   "tiktokcdn.com",
+  "tiktokcdn-eu.com",
+  "tiktokcdn-us.com",
   "tiktokv.com",
   "byteoversea.com",
 ];

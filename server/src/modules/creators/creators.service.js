@@ -29,8 +29,12 @@ export async function listCreators(req) {
     p,
   });
   if (data.length) {
-    const social = await repo.findSocialAccounts(data.map((x) => x.id));
-    for (const c of data)
+    const ids = data.map((x) => x.id);
+    const [social, socialLinks] = await Promise.all([
+      repo.findSocialAccounts(ids),
+      repo.findCreatorSocialLinks(ids),
+    ]);
+    for (const c of data) {
       c.social = social
         .filter((a) => String(a.user_id) === String(c.id))
         .map((a) => {
@@ -47,6 +51,18 @@ export async function listCreators(req) {
             synced_at: a.synced_at,
           };
         });
+      const links = socialLinks.find(
+        (item) => String(item.user_id) === String(c.id),
+      );
+      c.social_links = links
+        ? ["facebook", "instagram", "tiktok", "youtube"]
+            .map((provider) => ({
+              provider,
+              url: links[provider + "_url"],
+            }))
+            .filter((item) => item.url)
+        : [];
+    }
   }
   return reply({
     items: data,

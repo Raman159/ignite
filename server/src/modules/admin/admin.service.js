@@ -72,3 +72,15 @@ export async function updateUser(req) {
   emitAdmin(req);
   return reply(true);
 }
+export async function deleteCreator(req) {
+  const uid = param(req);
+  await transaction(async (db) => {
+    const user = await repo.deleteCreatorQuery1([uid], db);
+    if (!user || user.role !== "ugc_creator")
+      fail(404, "UGC creator not found.");
+    await repo.deleteCreatorQuery2([uid], db);
+  });
+  req.app.get("io").in("user:" + uid).disconnectSockets(true);
+  emitAdmin(req);
+  return reply(true);
+}

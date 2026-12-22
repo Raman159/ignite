@@ -10,6 +10,18 @@ export const updateCampaignQuery1 = (args = [], db) =>
   one("SELECT * FROM campaigns WHERE id=? AND brand_id=? FOR UPDATE", args, db);
 export const updateCampaignQuery2 = (args = [], db) =>
   rows("UPDATE campaigns SET status=? WHERE id=?", args, db);
+export const campaignRecipientsQuery1 = (args = [], db) =>
+  rows(
+    "SELECT id FROM users WHERE role='ugc_creator' AND active=1 AND approved_at IS NOT NULL AND email_verified_at IS NOT NULL",
+    args,
+    db,
+  );
+export const campaignRecipientsQuery2 = (args = [], db) =>
+  rows(
+    "SELECT DISTINCT creator_id id FROM campaign_applications WHERE campaign_id=?",
+    args,
+    db,
+  );
 export const applyToCampaignQuery1 = (args = [], db) =>
   one(
     "SELECT * FROM campaigns WHERE id=? AND status='published' AND deadline>=UTC_DATE() FOR UPDATE",

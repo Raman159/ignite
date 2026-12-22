@@ -8,6 +8,7 @@ import {
   hashState,
   pkceChallenge,
 } from "../src/modules/social/crypto.js";
+import { creatorSocialLinksBody } from "../src/modules/social/schema.js";
 process.env.FACEBOOK_CLIENT_ID = "test-meta";
 process.env.FACEBOOK_CLIENT_SECRET = "test-secret";
 process.env.TIKTOK_CLIENT_KEY = "test-tiktok";
@@ -53,6 +54,24 @@ test("OAuth state and PKCE generation", () => {
   assert.equal(
     new URL(authorization("tiktok", s)).searchParams.get("client_key"),
     "test-tiktok",
+  );
+});
+test("creator social links accept blank fields and only their matching domains", () => {
+  const links = {
+    facebook: "https://www.facebook.com/creator",
+    instagram: "https://www.instagram.com/creator",
+    tiktok: "",
+    youtube: "https://youtu.be/channel",
+  };
+  assert.deepEqual(creatorSocialLinksBody.parse(links), links);
+  assert.throws(() =>
+    creatorSocialLinksBody.parse({ ...links, instagram: links.facebook }),
+  );
+  assert.throws(() =>
+    creatorSocialLinksBody.parse({
+      ...links,
+      tiktok: "javascript:alert(1)",
+    }),
   );
 });
 function mock(t, handler) {

@@ -11,6 +11,11 @@ export const controllerQuery9 = (args = [], db) => one("SELECT * FROM auth_token
 export const controllerQuery10 = (args = [], db) => rows('UPDATE users SET password_hash=? WHERE id=?', args, db);
 export const controllerQuery11 = (args = [], db) => rows('DELETE FROM auth_tokens WHERE token_hash=?', args, db);
 export const controllerQuery12 = (args = [], db) => rows('DELETE FROM sessions WHERE user_id=?', args, db);
+export const controllerQuery13 = (args = [], db) => one('SELECT password_hash FROM users WHERE id=? FOR UPDATE', args, db);
+export const controllerQuery14 = (args = [], db) => rows('UPDATE users SET password_hash=? WHERE id=?', args, db);
+export const controllerQuery15 = (args = [], db) => rows('SELECT id FROM sessions WHERE user_id=? AND id<>?', args, db);
+export const controllerQuery16 = (args = [], db) => rows('DELETE FROM sessions WHERE user_id=? AND id<>?', args, db);
+export const controllerQuery17 = (args = [], db) => rows("DELETE FROM auth_tokens WHERE user_id=? AND purpose='reset'", args, db);
 export const serviceQuery1 = (args = [], db) => one('SELECT u.*,s.id AS session_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND u.id=? AND s.expires_at>UTC_TIMESTAMP() AND u.active=1', args, db);
 export const serviceQuery2 = (args = [], db) => rows('INSERT INTO sessions(id,user_id,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 12 HOUR))', args, db);
 export const serviceQuery3 = (args = [], db) => one('SELECT id FROM users WHERE id=? FOR UPDATE', args, db);

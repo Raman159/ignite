@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { transaction } from "../../config/database.js";
 import { adminRole } from "../../utils/domain.js";
 import { id } from "../../shared/http.js";
-import { emitAdmin } from "../../socket/index.js";
+import { notifyAdmins, emitAdmin } from "../../socket/index.js";
 import * as repo from "./ideas.repository.js";
 import * as schemas from "./ideas.schema.js";
 const body = (req, schema) => schema.parse(req.body);
@@ -24,7 +25,15 @@ export async function listIdeas(req) {
 }
 export async function createIdea(req) {
   const b = body(req, schemas.createIdeaBody);
-  await repo.createIdeaQuery1([req.user.id, b.body]);
+  await transaction(async (db) => {
+    const result = await repo.createIdeaQuery1([req.user.id, b.body], db);
+    await notifyAdmins(
+      db,
+      "idea",
+      `New idea submitted by ${req.user.name}.`,
+      result.insertId,
+    );
+  });
   emitAdmin(req);
   return reply(true, 201);
 }

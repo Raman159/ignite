@@ -246,3 +246,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .reel-caption {
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .reel-card:hover .reel-caption,
+  .reel-card:focus-within .reel-caption {
+    opacity: 1;
+  }
+}
