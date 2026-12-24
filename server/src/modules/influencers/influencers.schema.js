@@ -59,6 +59,7 @@ export const account = z
   });
 const fields = {
   name: z.string().trim().min(1).max(160),
+  gender: z.enum(["m", "f", "other"]).nullable().optional(),
   bio: optionalText(3000),
   category: optionalText(100),
   categories: categories.optional(),
@@ -127,6 +128,7 @@ export const query = z
     categories.optional(),
   ),
   location: z.string().trim().max(160).optional(),
+  gender: z.enum(["m", "f", "other", "unknown"]).optional(),
   prAvailability: z.enum(["available", "unavailable"]).optional(),
   prLocation: z.string().trim().max(160).optional(),
   minFollowers: z.coerce

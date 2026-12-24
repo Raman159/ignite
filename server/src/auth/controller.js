@@ -11,7 +11,7 @@ export const register = wrap(async (req, res) => {
   const passwordHash = await bcrypt.hash(b.password, 12);
   const u = await transaction(async db => {
     const r = await repo.controllerQuery1(
-      [b.name, b.email, passwordHash, b.role],
+      [b.name, b.email, passwordHash, b.role, b.gender],
       db,
     );
     const user = await repo.controllerQuery2([r.insertId], db);

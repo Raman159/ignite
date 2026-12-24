@@ -5,7 +5,10 @@ export const controllerInput1 = z.object({
   name: text(160),
   email,
   password,
-  role: z.enum(['company', 'ugc_creator'])
+  role: z.enum(['company', 'ugc_creator']),
+  gender: z.enum(['m', 'f', 'other', 'male', 'female', 'others'])
+    .transform(value => value === 'male' ? 'm' : value === 'female' ? 'f' : value === 'others' ? 'other' : value)
+    .default('other')
 });
 export const controllerInput2 = z.object({
   email,

@@ -84,6 +84,14 @@ export function facebookAvatarSources(item) {
   ].filter((value) => typeof value === "string" && value);
 }
 
+export function normalizeFacebookName(name) {
+  const value = String(name ?? "").trim();
+  const normalized = value
+    .replace(/\s*(?:\(@[^)]*\)\s*)?•\s*Facebook(?:,.*)?$/i, "")
+    .trim();
+  return normalized || value;
+}
+
 async function runActor(
   actorId,
   input,
@@ -514,7 +522,7 @@ export async function fetchFacebook(identifier) {
   // profilePhoto is a Facebook page permalink; personalProfile contains direct image URLs.
   const profile_image_url = await downloadFirstAvatar(facebookAvatarSources(item));
   return {
-    name: String(item.title ?? item.name ?? handle),
+    name: normalizeFacebookName(item.title ?? item.name ?? handle),
     external_id: String(item.pageId ?? item.id ?? handle),
     handle: String(item.username ?? handle).toLowerCase(),
     profile_url: item.url ?? pageUrl,

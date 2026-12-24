@@ -13,6 +13,7 @@ import ideas from "../modules/ideas/ideas.routes.js";
 import admin from "../modules/admin/admin.routes.js";
 import influencers from "../modules/influencers/influencers.routes.js";
 import youtube from "../modules/youtube/youtube.routes.js";
+import { adminRouter as onboarding } from "../modules/onboarding/onboarding.routes.js";
 export const api = Router();
 api.use(requireAuth);
 api.use(profile, industries);
@@ -29,4 +30,5 @@ api.use(
   admin,
   influencers,
   youtube,
+  onboarding,
 );

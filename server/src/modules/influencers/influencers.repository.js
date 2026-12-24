@@ -2,6 +2,7 @@ import { rows, one } from "../../config/database.js";
 export async function list(
   {
     q,
+    gender,
     platform,
     platforms,
     page,
@@ -31,6 +32,10 @@ export async function list(
     "(i.name LIKE ? OR COALESCE(i.bio,'') LIKE ? OR COALESCE(i.category,'') LIKE ? OR CAST(i.categories AS CHAR) LIKE ? OR COALESCE(i.location,'') LIKE ? OR COALESCE(i.pr_package_location,'') LIKE ? OR EXISTS(SELECT 1 FROM influencer_social_accounts a WHERE a.influencer_id=i.id AND a.handle LIKE ?))",
   ];
   const args = Array(7).fill(like);
+  if (gender) {
+    conditions.push(gender === "unknown" ? "i.gender IS NULL" : "i.gender=?");
+    if (gender !== "unknown") args.push(gender);
+  }
   if (selectedPlatforms.length) {
     conditions.push(
       `EXISTS(SELECT 1 FROM influencer_social_accounts a WHERE a.influencer_id=i.id AND a.provider IN (${selectedPlatforms.map(() => "?").join(",")}))`,
@@ -77,7 +82,7 @@ export async function list(
   const order =
     sort === "followers" ? `${followerTotal} DESC,i.name,i.id` : "i.name,i.id";
   const items = await rows(
-    `SELECT i.id,i.name,i.bio,i.category,i.categories,i.location,i.active,i.pr_package_available,i.pr_package_location,i.tiktok_work_url,i.instagram_reels_url,i.work_url,i.profile_image_provider,i.updated_at FROM influencers i ${where} ORDER BY ${order} LIMIT 15 OFFSET ?`,
+    `SELECT i.id,i.name,i.gender,i.bio,i.category,i.categories,i.location,i.active,i.pr_package_available,i.pr_package_location,i.tiktok_work_url,i.instagram_reels_url,i.work_url,i.profile_image_provider,i.updated_at FROM influencers i ${where} ORDER BY ${order} LIMIT 15 OFFSET ?`,
     [...args, (page - 1) * 15],
   );
   const total = await one(
@@ -190,9 +195,10 @@ export const upsertVideos = (influencerId, videos, db) => {
 };
 export const insertProfile = (v, uid, db) =>
   rows(
-    "INSERT INTO influencers(name,bio,category,categories,location,pr_package_available,pr_package_location,tiktok_work_url,instagram_reels_url,work_url,profile_image_provider,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+    "INSERT INTO influencers(name,gender,bio,category,categories,location,pr_package_available,pr_package_location,tiktok_work_url,instagram_reels_url,work_url,profile_image_provider,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
     [
       v.name,
+      v.gender ?? null,
       v.bio ?? null,
       v.category ?? v.categories?.[0] ?? null,
       JSON.stringify(v.categories ?? (v.category ? [v.category] : [])),
@@ -218,6 +224,7 @@ export const updateProfile = (id, v, db) => {
   const keys = Object.keys(updates).filter((k) =>
     [
       "name",
+      "gender",
       "bio",
       "category",
       "categories",

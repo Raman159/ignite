@@ -7,13 +7,31 @@ export const controllerQuery1 = (args = [], db) =>
   );
 export const creatorLinksQuery1 = (args = [], db) =>
   one(
-    "SELECT facebook_url,instagram_url,tiktok_url,youtube_url FROM creator_social_links WHERE user_id=?",
+    "SELECT facebook_url,instagram_url,tiktok_url,youtube_url,facebook_followers,instagram_followers,tiktok_followers,youtube_followers FROM creator_social_links WHERE user_id=?",
     args,
     db,
   );
 export const creatorLinksQuery2 = (args = [], db) =>
   rows(
-    "INSERT INTO creator_social_links(user_id,facebook_url,instagram_url,tiktok_url,youtube_url) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE facebook_url=VALUES(facebook_url),instagram_url=VALUES(instagram_url),tiktok_url=VALUES(tiktok_url),youtube_url=VALUES(youtube_url)",
+    "INSERT INTO creator_social_links(user_id,facebook_url,instagram_url,tiktok_url,youtube_url) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE facebook_followers=IF(facebook_url <=> VALUES(facebook_url),facebook_followers,NULL),instagram_followers=IF(instagram_url <=> VALUES(instagram_url),instagram_followers,NULL),tiktok_followers=IF(tiktok_url <=> VALUES(tiktok_url),tiktok_followers,NULL),youtube_followers=IF(youtube_url <=> VALUES(youtube_url),youtube_followers,NULL),facebook_url=VALUES(facebook_url),instagram_url=VALUES(instagram_url),tiktok_url=VALUES(tiktok_url),youtube_url=VALUES(youtube_url)",
+    args,
+    db,
+  );
+const followerColumns = {
+  facebook: "facebook_followers",
+  instagram: "instagram_followers",
+  tiktok: "tiktok_followers",
+  youtube: "youtube_followers",
+};
+const profileUrlColumns = {
+  facebook: "facebook_url",
+  instagram: "instagram_url",
+  tiktok: "tiktok_url",
+  youtube: "youtube_url",
+};
+export const creatorLinkFollowersQuery1 = (provider, args = [], db) =>
+  rows(
+    `UPDATE creator_social_links SET ${followerColumns[provider]}=COALESCE(?,${followerColumns[provider]}) WHERE user_id=? AND ${profileUrlColumns[provider]}=?`,
     args,
     db,
   );

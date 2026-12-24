@@ -24,6 +24,7 @@ export const publicUser = (u) => ({
   role: u.role,
   email: u.email,
   phone: u.phone,
+  gender: u.gender || "other",
   bio: u.bio,
   province: u.province,
   district: u.district,

@@ -385,7 +385,7 @@ const IGNITE = {
     { name: "Creator name", category: "Comedy",     platform: "Facebook",  key: "comedy" },
     { name: "Creator name", category: "UGC",        platform: "Instagram", key: "ugc" }
   ].map(c => ({ placeholder: true, photo: `/assets/creator-${c.key}.webp`, video: `/assets/creator-${c.key}.mp4`,
-                profile: "https://ignitecreatormarketing.com/login", ...c })),
+                profile: "/login", ...c })),
   films: [
     { title: "Campaign video", key: "campaign" },
     { title: "Product review", key: "review" },
@@ -402,7 +402,7 @@ const IGNITE = {
     { name: "", src: "/assets/logos/logo-5.png" },
     { name: "", src: "/assets/logos/logo-6.png" }
   ],
-  join: "https://ignitecreatormarketing.com/register?role=ugc_creator"
+  join: "/register?role=ugc_creator"
 };
 
 
@@ -689,11 +689,11 @@ export function Landing() {
       <a href={"#features"}>Platform</a>
       <a href={"#how-it-works"}>How it works</a>
       <a href={"#creators"}>For creators</a>
-      <a className={"nav-only hidden"} href={"https://ignitecreatormarketing.com/login"}>Sign in</a>
+      <a className={"nav-only hidden"} href={"/login"}>Sign in</a>
     </nav>
     <div className={"head-cta flex justify-end items-center gap-[12px]"}>
-      {/* <a className={"btn ghost sm hide-s inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"https://ignitecreatormarketing.com/login"}>Sign in</a> */}
-      <a className={"btn sm inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"https://ignitecreatormarketing.com/register"}>Get started <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
+      {/* <a className={"btn ghost sm hide-s inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/login"}>Sign in</a> */}
+      <a className={"btn sm inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register"}>Get started <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
       <button className={"menu-btn hidden place-items-center w-[44px] h-[44px]"} type={"button"} aria-label={"Open menu"} aria-expanded={"false"} aria-controls={"nav"}><svg className={"ic flex-none"}><use href={"#i-menu"} /></svg></button>
     </div>
   </div>
@@ -708,8 +708,8 @@ export function Landing() {
       <h1><span>Good people.</span> <span>Great content.</span> <span className={"ul relative"}>Real impact.<svg viewBox={"0 0 300 24"} preserveAspectRatio={"none"} aria-hidden={"true"}><path pathLength={"1"} d={"M4 15C52 5 98 6 146 12s96 7 150-4"} /></svg></span></h1>
       <p className={"lede"}>The space where brands meet creators. Discover influencers, work with UGC talent and turn creative ideas into meaningful collaborations.</p>
       <div className={"btns flex flex-wrap gap-[16px] mt-[28px]"}>
-        <a className={"btn inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"https://ignitecreatormarketing.com/register?role=company"}>I'm a company <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-        <a className={"btn ghost inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"https://ignitecreatormarketing.com/register?role=ugc_creator"}>I'm a creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
+        <a className={"btn inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=company"}>I'm a company <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
+        <a className={"btn ghost inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=ugc_creator"}>I'm a creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
       </div>
       <div className={"community flex items-center gap-[16px] mt-[28px]"}>
         <div className={"faces flex"} aria-hidden={"true"}><img src={"/assets/avatar-beauty.webp"} alt={""} /><img src={"/assets/avatar-comedy.webp"} alt={""} /><img src={"/assets/avatar-travel.webp"} alt={""} /></div>
@@ -869,7 +869,7 @@ export function Landing() {
         <li><svg className={"spark flex-none"}><use href={"#spark"} /></svg>Apply for collaboration opportunities</li>
         <li><svg className={"spark flex-none"}><use href={"#spark"} /></svg>Connect directly with companies</li>
       </ul>
-      <a className={"btn yel inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"https://ignitecreatormarketing.com/register?role=ugc_creator"}>Join as a creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
+      <a className={"btn yel inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=ugc_creator"}>Join as a creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
     </div>
     <div className={"cr-art relative w-full max-w-[520px]"} role={"img"} aria-label={"A comedy creator on the mic. Placeholder artwork."}>
       <div className={"arch absolute overflow-hidden"}></div>
@@ -910,8 +910,8 @@ export function Landing() {
     <h2><span>Let's make</span> <span>something</span> <span>happen.</span></h2>
     <p className={"lede"}>Great collaborations don't happen by accident. Find your people, share your ideas and make something worth talking about.</p>
     <div className={"btns flex flex-wrap gap-[16px] mt-[28px]"}>
-      <a className={"btn lg inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"https://ignitecreatormarketing.com/register?role=company"}>I'm a Brand <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-      <a className={"btn lg ghost inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"https://ignitecreatormarketing.com/register?role=ugc_creator"}>I'm a Creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
+      <a className={"btn lg inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=company"}>I'm a Brand <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
+      <a className={"btn lg ghost inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=ugc_creator"}>I'm a Creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
     </div>
   </div>
 </section>
@@ -931,12 +931,12 @@ export function Landing() {
         </div>
       </div>
       <nav aria-label={"Platform"}><h4>Platform</h4><a href={"#features"}>Discover creators</a><a href={"#features"}>Campaign management</a><a href={"#features"}>Collaboration</a><a href={"#how-it-works"}>How it works</a></nav>
-      <nav aria-label={"Community"}><h4>Community</h4><a href={"#creators"}>For creators</a><a href={"https://ignitecreatormarketing.com/register?role=company"}>For companies</a><a href={"https://ignitecreatormarketing.com/register?role=ugc_creator"}>Join as creator</a><a href={"https://ignitecreatormarketing.com/login"}>Member login</a></nav>
-      <div className={"touch"}><h4>Get in touch</h4><a href={"mailto:info@adsdigital.com.np"}><svg className={"ic flex-none"}><use href={"#i-mail"} /></svg>Contact our team</a><p><svg className={"ic flex-none"}><use href={"#i-map-pin"} /></svg>Kathmandu, Nepal</p><a className={"gs"} href={"https://ignitecreatormarketing.com/register"}>Get started <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a></div>
+      <nav aria-label={"Community"}><h4>Community</h4><a href={"#creators"}>For creators</a><a href={"/register?role=company"}>For companies</a><a href={"/register?role=ugc_creator"}>Join as creator</a><a href={"/login"}>Member login</a></nav>
+      <div className={"touch"}><h4>Get in touch</h4><a href={"mailto:info@adsdigital.com.np"}><svg className={"ic flex-none"}><use href={"#i-mail"} /></svg>Contact our team</a><p><svg className={"ic flex-none"}><use href={"#i-map-pin"} /></svg>Kathmandu, Nepal</p><a className={"gs"} href={"/register"}>Get started <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a></div>
     </div>
     <div className={"foot-cta flex items-center justify-between gap-[24px] rounded-[28px] mt-[56px]"}>
       <div><h4>Have something creative in mind?</h4><p>Find the people who can bring your next idea to life.</p></div>
-      <a className={"btn yel inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"https://ignitecreatormarketing.com/register"}>Join Ignite <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
+      <a className={"btn yel inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register"}>Join Ignite <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
     </div>
   </div>
   <div className={"wordmark flex justify-center pointer-events-none"} aria-hidden={"true"}><span className={"wm whitespace-nowrap"}><span className={"wm-i relative"}>&#305;<svg className={"spark flex-none"}><use href={"#spark"} /></svg></span>gnite<i>.</i></span></div>

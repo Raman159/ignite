@@ -1,6 +1,11 @@
 import { showErrorToast, showToast } from "../utils/toast.js";
 
-export const API_ORIGIN = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+const isLocalhost =
+  typeof window !== "undefined" &&
+  ["localhost", "127.0.0.1"].includes(window.location.hostname);
+export const API_ORIGIN = (
+  isLocalhost ? "" : import.meta.env.VITE_API_URL || ""
+).replace(/\/+$/, "");
 
 export function resolveMediaUrl(url) {
   return typeof url === "string" && url.startsWith("/") && !url.startsWith("//")

@@ -285,7 +285,7 @@ async function fetchAndSaveLinkedAccount(profileId, provider, identifier) {
   }
   return { account: await repo.getAccount(profileId, provider) };
 }
-async function fetchLinkedAccounts(profileId, links) {
+export async function fetchLinkedAccounts(profileId, links) {
   const results = await Promise.all(
     links.map(({ provider, profile_url }) =>
       fetchAndSaveLinkedAccount(profileId, provider, profile_url),

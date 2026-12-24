@@ -18,6 +18,9 @@ try {
     "009_influencer_account_display_name.sql",
     "010_creator_social_links.sql",
     "012_influencer_categories.sql",
+    "013_user_gender.sql",
+    "014_influencer_gender.sql",
+    "015_creator_social_followers.sql",
   ]) {
     await c.query(
       await readFile(

@@ -20,6 +20,7 @@ try {
     "migrations/009_influencer_account_display_name.sql",
     "migrations/010_creator_social_links.sql",
     "migrations/012_influencer_categories.sql",
+    "migrations/015_creator_social_followers.sql",
   ]) {
     await c.query(
       await readFile(

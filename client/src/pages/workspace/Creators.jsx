@@ -159,29 +159,26 @@ export function Creators() {
                     </p>
                     {!!c.social?.length && (
                       <div className="mb-4 flex flex-wrap gap-2">
-                        {c.social.map((a) => (
-                          <span
-                            className="rounded-lg bg-gray-100 px-2 py-1 text-xs capitalize"
-                            key={a.provider}
-                          >
-                            {a.provider}: {formatCount(a.followers)}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {!!c.social_links?.length && (
-                      <div className="mb-4 flex flex-wrap gap-2">
-                        {c.social_links.map((link) => (
-                          <a
-                            className="rounded-lg bg-orange-50 px-2 py-1 text-xs capitalize text-accent underline"
-                            href={link.url}
-                            key={link.provider}
-                            rel="noreferrer"
-                            target="_blank"
-                          >
-                            {link.provider}
-                          </a>
-                        ))}
+                        {c.social.map((social) => {
+                          const label = `${social.provider}: ${formatCount(social.followers)}`;
+                          const className =
+                            "rounded-lg bg-gray-100 px-2 py-1 text-xs capitalize";
+                          return social.url ? (
+                            <a
+                              className={`${className} text-accent underline`}
+                              href={social.url}
+                              key={social.provider}
+                              rel="noreferrer"
+                              target="_blank"
+                            >
+                              {label}
+                            </a>
+                          ) : (
+                            <span className={className} key={social.provider}>
+                              {label}
+                            </span>
+                          );
+                        })}
                       </div>
                     )}
                     {user.role === "company" && (

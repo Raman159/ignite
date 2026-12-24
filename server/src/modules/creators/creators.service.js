@@ -35,7 +35,7 @@ export async function listCreators(req) {
       repo.findCreatorSocialLinks(ids),
     ]);
     for (const c of data) {
-      c.social = social
+      const accounts = social
         .filter((a) => String(a.user_id) === String(c.id))
         .map((a) => {
           const m =
@@ -54,14 +54,20 @@ export async function listCreators(req) {
       const links = socialLinks.find(
         (item) => String(item.user_id) === String(c.id),
       );
-      c.social_links = links
-        ? ["facebook", "instagram", "tiktok", "youtube"]
-            .map((provider) => ({
-              provider,
-              url: links[provider + "_url"],
-            }))
-            .filter((item) => item.url)
-        : [];
+      c.social = ["facebook", "instagram", "tiktok", "youtube"]
+        .map((provider) => {
+          const account = accounts.find((item) => item.provider === provider);
+          const url = links?.[provider + "_url"];
+          if (!account && !url) return null;
+          return {
+            provider,
+            url: url || null,
+            followers:
+              account?.followers ?? links?.[provider + "_followers"] ?? null,
+            synced_at: account?.synced_at ?? null,
+          };
+        })
+        .filter(Boolean);
     }
   }
   return reply({

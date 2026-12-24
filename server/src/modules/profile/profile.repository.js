@@ -1,7 +1,7 @@
 import { rows, one } from "../../config/database.js";
 export const updateProfileQuery1 = (args = [], db) =>
   rows(
-    "UPDATE users SET name=?,phone=?,bio=?,province=?,district=? WHERE id=?",
+    "UPDATE users SET name=?,phone=?,gender=?,bio=?,province=?,district=? WHERE id=?",
     args,
     db,
   );

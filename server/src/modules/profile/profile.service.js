@@ -16,7 +16,7 @@ export async function updateProfile(req) {
   const b = body(req, schemas.updateProfileBody);
   await transaction(async (c) => {
     await repo.updateProfileQuery1(
-      [b.name, b.phone, b.bio, b.province, b.district, req.user.id],
+      [b.name, b.phone, b.gender, b.bio, b.province, b.district, req.user.id],
       c,
     );
     await repo.updateProfileQuery2([req.user.id], c);

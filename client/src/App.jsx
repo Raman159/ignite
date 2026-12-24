@@ -7,6 +7,8 @@ import { AppShell } from "./layouts/AppShell.jsx";
 import { ToastViewport } from "./components/ToastViewport.jsx";
 import { Landing } from "./pages/public/Landing.jsx";
 import { AuthPage } from "./pages/auth/AuthPage.jsx";
+import { RegistrationForm } from "./pages/public/form/RegistrationForm.jsx";
+import { EditForm } from "./pages/public/form/EditForm.jsx";
 export default function App() {
   return (
     <QueryClientProvider client={qc}>
@@ -28,6 +30,8 @@ export default function App() {
                 element={<AuthPage key={mode} mode={mode} />}
               />
             ))}
+            <Route path="/form/register/:token" element={<RegistrationForm />} />
+            <Route path="/form/edit/:token" element={<EditForm />} />
             <Route path="/app/*" element={<AppShell />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

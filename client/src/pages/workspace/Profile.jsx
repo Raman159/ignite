@@ -140,6 +140,17 @@ export function Profile() {
                           defaultValue={user.district || ""}
                         />
                       </Field>
+                      <Field label="Gender">
+                        <select
+                          name="gender"
+                          defaultValue={user.gender || "other"}
+                          required
+                        >
+                          <option value="m">Male</option>
+                          <option value="f">Female</option>
+                          <option value="other">Other</option>
+                        </select>
+                      </Field>
                     </div>
 
                     <Field label="Bio">

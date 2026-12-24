@@ -113,6 +113,13 @@ export function AuthPage({ mode }) {
                 <Field label="Name or company">
                   <input name="name" required maxLength={160} />
                 </Field>
+                <Field label="Gender">
+                  <select name="gender" defaultValue="other" required>
+                    <option value="m">Male</option>
+                    <option value="f">Female</option>
+                    <option value="other">Other</option>
+                  </select>
+                </Field>
               </>
             )}
             {!verify && !reset && (

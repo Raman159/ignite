@@ -11,6 +11,7 @@ import {
 import {
   facebookAvatarSources,
   instagramAvatarSources,
+  normalizeFacebookName,
   normalizeInstagramPosts,
   normalizeInstagramVideos,
   normalizeTikTokPosts,
@@ -45,6 +46,10 @@ test("exact public account roles: Company and UGC Creator only", () => {
     email: "a@example.com",
     password: "password123",
   };
+  assert.equal(registration.parse({ ...input, role: "ugc_creator", gender: "male" }).gender, "m");
+  assert.equal(registration.parse({ ...input, role: "ugc_creator", gender: "female" }).gender, "f");
+  assert.equal(registration.parse({ ...input, role: "ugc_creator", gender: "others" }).gender, "other");
+  assert.equal(registration.parse({ ...input, role: "ugc_creator" }).gender, "other");
   for (const role of ["company", "ugc_creator"])
     assert.equal(registration.parse({ ...input, role }).role, role);
   for (const role of ["brand", "creator", "influencer", "admin", "super_admin"])
@@ -309,6 +314,15 @@ test("Facebook image source uses direct nested profile picture, not its photo-pa
     })),
     JSON.stringify(imageUrls),
   );
+});
+test("Facebook display names omit the username and page-title suffix", () => {
+  assert.equal(
+    normalizeFacebookName(
+      "Rupak Lamichhane (@rupak.lamichhane.11554) • Facebook, Connect with friends",
+    ),
+    "Rupak Lamichhane",
+  );
+  assert.equal(normalizeFacebookName("Rupak Lamichhane"), "Rupak Lamichhane");
 });
 test("recent Instagram and TikTok posts are normalized and limited to three", () => {
   const instagramPosts = Array.from({ length: 4 }, (_, index) => ({

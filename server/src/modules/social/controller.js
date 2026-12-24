@@ -14,6 +14,7 @@ import {
   saveConnection,
   syncAccount,
   disconnect,
+  saveCreatorLinks as saveLinks,
 } from "./service.js";
 const provider = (req) => z.enum(providers).parse(req.params.provider);
 export const listAccounts = wrap(async (req, res) => {
@@ -35,19 +36,15 @@ export const getCreatorLinks = wrap(async (req, res) => {
     instagram: links?.instagram_url || "",
     tiktok: links?.tiktok_url || "",
     youtube: links?.youtube_url || "",
+    facebook_followers: links?.facebook_followers ?? null,
+    instagram_followers: links?.instagram_followers ?? null,
+    tiktok_followers: links?.tiktok_followers ?? null,
+    youtube_followers: links?.youtube_followers ?? null,
   });
 });
 export const saveCreatorLinks = wrap(async (req, res) => {
   const links = schemas.creatorSocialLinksBody.parse(req.body);
-  await repo.creatorLinksQuery2([
-    req.user.id,
-    links.facebook || null,
-    links.instagram || null,
-    links.tiktok || null,
-    links.youtube || null,
-  ]);
-  req.app.get("io").emit("social:discovery-updated");
-  ok(res, true);
+  ok(res, await saveLinks(req.user.id, links, req.app.get("io")));
 });
 export const connect = wrap(async (req, res) => {
   const p = provider(req);

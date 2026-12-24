@@ -38,12 +38,14 @@ import { Notifications } from "../pages/workspace/Notifications.jsx";
 import { Support } from "../pages/workspace/Support.jsx";
 import { Ideas } from "../pages/workspace/Ideas.jsx";
 import { AdminUsers } from "../pages/admin/AdminUsers.jsx";
+import { InfluencerLibrary } from "../pages/admin/InfluencerLibrary.jsx";
 import Social from "../pages/creator/Social.jsx";
 import { Influencers } from "../pages/workspace/Influencers.jsx";
 const navItems = [
   ["Overview", "", LayoutDashboard],
   ["Discover UGC creators", "creators", Users],
   ["Influencers", "influencers", Users],
+  ["Influencer Library", "library", Users],
   ["Campaigns", "campaigns", Megaphone],
   ["Messages", "messages", MessageCircle],
   ["Quote requests", "quotes", FileText],
@@ -87,6 +89,8 @@ export function AppShell() {
           ? admin
           : p === "influencers"
             ? admin || user.role === "company"
+            : p === "library"
+            ? admin
             : p === "ideas"
               ? user.role !== "company"
               : p === "messages" || p === "quotes"
@@ -232,6 +236,10 @@ export function AppShell() {
                       <Navigate to="/app" />
                     )
                   }
+                />
+                <Route
+                  path="library"
+                  element={admin ? <InfluencerLibrary /> : <Navigate to="/app" />}
                 />
                 <Route path="creators" element={<Creators />} />
                 <Route

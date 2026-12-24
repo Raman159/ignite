@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext, createContext, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { io } from "socket.io-client";
-import { api, post } from "../api/client.js";
+import { API_ORIGIN, api, post } from "../api/client.js";
 import { eligible } from "../utils/format.js";
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
     [live, setLive] = useState(false);
   useEffect(() => {
     if (!eligible(user)) return;
-    const s = io(import.meta.env.VITE_API_URL || window.location.origin, {
+    const s = io(API_ORIGIN || window.location.origin, {
       withCredentials: true,
     });
     setSocket(s);

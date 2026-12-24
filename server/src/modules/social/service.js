@@ -1,9 +1,10 @@
 import * as repo from "./repository.js";
 import { pool } from "../../config/database.js";
 import { encrypt, decrypt } from "./crypto.js";
-import { key, enabled, intervalMinutes } from "./settings.js";
+import { key, enabled, intervalMinutes, providers } from "./settings.js";
 import { metrics, refreshToken, revoke, ProviderError } from "./providers.js";
-import { fail } from "../../shared/http.js";
+import { fail, HttpError } from "../../shared/http.js";
+import { fetchInfluencer } from "../influencers/influencers.providers.js";
 const ctx = (uid, p, type) => `ignite:social:${uid}:${p}:${type}`;
 const enc = (v, uid, p, type) => encrypt(v, key(), ctx(uid, p, type));
 const dec = (v, uid, p, type) => decrypt(v, key(), ctx(uid, p, type));
@@ -171,6 +172,65 @@ export async function syncAccount(uid, p, io, { scheduled = false } = {}) {
       );
     }
   });
+}
+async function fetchCreatorLinkFollowers(uid, p, url) {
+  return locked(uid, p, async () => {
+    const profile = await fetchInfluencer(p, url);
+    await repo.creatorLinkFollowersQuery1(p, [
+      profile.followers,
+      uid,
+      url,
+    ]);
+    const updatedLinks = await repo.creatorLinksQuery1([uid]);
+    if (updatedLinks?.[`${p}_url`] !== url)
+      fail(409, "The social profile link changed while it was refreshing. Try again.");
+    return updatedLinks[`${p}_followers`];
+  });
+}
+export async function saveCreatorLinks(uid, links, io) {
+  await repo.creatorLinksQuery2([
+    uid,
+    links.facebook || null,
+    links.instagram || null,
+    links.tiktok || null,
+    links.youtube || null,
+  ]);
+  const outcomes = await Promise.allSettled(
+    providers
+      .filter((provider) => links[provider])
+      .map(async (provider) => ({
+        provider,
+        followers: await fetchCreatorLinkFollowers(
+          uid,
+          provider,
+          links[provider],
+        ),
+      })),
+  );
+  const failures = [];
+  for (const [index, outcome] of outcomes.entries()) {
+    if (outcome.status === "fulfilled") continue;
+    if (
+      outcome.reason instanceof HttpError ||
+      outcome.reason instanceof ProviderError
+    ) {
+      const provider = providers.filter((item) => links[item])[index];
+      failures.push({ provider, message: outcome.reason.message });
+      continue;
+    }
+    throw outcome.reason;
+  }
+  const updatedLinks = await repo.creatorLinksQuery1([uid]);
+  announce(io, uid);
+  return {
+    followers: Object.fromEntries(
+      providers.map((provider) => [
+        provider,
+        updatedLinks?.[`${provider}_followers`] ?? null,
+      ]),
+    ),
+    failures,
+  };
 }
 export async function disconnect(uid, p, io) {
   return locked(uid, p, async (c) => {

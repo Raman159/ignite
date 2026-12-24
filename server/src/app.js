@@ -9,6 +9,7 @@ import { pool } from "./config/database.js";
 import { auth } from "./auth/routes.js";
 import { social, callbacks } from "./modules/social/routes.js";
 import { api } from "./shared/index.js";
+import { publicRouter as onboardingPublic } from "./modules/onboarding/onboarding.routes.js";
 import { requestSecurity } from "./middlewares/requestSecurity.js";
 import { cors } from "./middlewares/cors.js";
 import { errorHandler, wrap } from "./shared/http.js";
@@ -74,6 +75,7 @@ export function createApp() {
   app.use("/auth", callbacks);
   app.use("/api/v1/auth", auth);
   app.use("/api/v1/social", social);
+  app.use("/api/v1", onboardingPublic);
   app.use("/api/v1", api);
   app.use("/api", (req, res) =>
     res.status(404).json({

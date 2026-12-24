@@ -16,6 +16,12 @@ export function cors(req, res, next) {
   const origin = req.get("origin");
   if (origin && !config.corsOrigins.includes(origin)) {
     res.vary("Origin");
+    console.warn("[security] Request blocked", {
+      method: req.method,
+      path: (req.path || "/").replace(/(\/public\/form\/(?:register|edit)\/)[^/]+/g, "$1[redacted]"),
+      origin,
+      reason: "origin_not_allowed",
+    });
     return res.status(403).json({ error: "Origin not allowed." });
   }
 

@@ -5,6 +5,7 @@ import {
   Archive,
   BriefcaseBusiness,
   Clock3,
+  Copy,
   ExternalLink,
   Facebook,
   Instagram,
@@ -22,7 +23,7 @@ import {
   X,
   Youtube,
 } from "lucide-react";
-import { api, post, patch, resolveMediaUrl } from "../../api/client.js";
+import { api, post, patch, resolveMediaUrl, API_ORIGIN } from "../../api/client.js";
 import categories from "../../data/influencer-categories.json";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { isAdmin } from "../../utils/format.js";
@@ -46,9 +47,12 @@ const platformIcons = {
 };
 
 const cap = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+const genderLabel = (gender) =>
+  ({ m: "Male", f: "Female", other: "Other" })[gender] || "Not specified";
 
 const profileFields = (form) => ({
   name: form.name,
+  gender: form.gender || null,
   category: form.categories?.[0] || form.category || null,
   categories: form.categories || [],
   location: form.location || null,
@@ -222,6 +226,14 @@ function ProfileFields({ item = {}, onDeleteAccount, busy = false }) {
     <>
       <Field label="Name">
         <input name="name" defaultValue={item.name || ""} required maxLength={160} />
+      </Field>
+      <Field label="Gender">
+        <select name="gender" defaultValue={item.gender || ""}>
+          <option value="">Not specified</option>
+          <option value="m">Male</option>
+          <option value="f">Female</option>
+          <option value="other">Other</option>
+        </select>
       </Field>
 
       <div role="tablist" aria-label="Profile sections" className="flex gap-1 border-b">
@@ -987,6 +999,7 @@ const FILTER_STORAGE_KEY = "influencer-directory-filters";
 const EMPTY_FILTERS = {
   platforms: [],
   categories: [],
+  gender: "",
   location: "",
   prAvailability: "",
   prLocation: "",
@@ -1013,6 +1026,12 @@ function buildChips(f) {
   f.categories.forEach((c) =>
     chips.push({ key: `category-${c}`, label: c, clear: { categories: f.categories.filter((v) => v !== c) } }),
   );
+  if (f.gender)
+    chips.push({
+      key: "gender",
+      label: `Gender: ${f.gender === "unknown" ? "Not specified" : genderLabel(f.gender)}`,
+      clear: { gender: "" },
+    });
   if (f.location) chips.push({ key: "location", label: `Location: ${f.location}`, clear: { location: "" } });
   if (f.prAvailability)
     chips.push({
@@ -1107,6 +1126,20 @@ function FilterDrawer({ filters, onChange, onReset, onClose, total, activeCount 
               })}
             </div>
             <p className="text-xs text-muted">Shows influencers with any selected platform.</p>
+          </FilterSection>
+
+          <FilterSection title="Gender">
+            <select
+              aria-label="Filter influencers by gender"
+              value={filters.gender}
+              onChange={(e) => onChange({ gender: e.target.value })}
+            >
+              <option value="">Any gender</option>
+              <option value="f">Female</option>
+              <option value="m">Male</option>
+              <option value="other">Other</option>
+              <option value="unknown">Not specified</option>
+            </select>
           </FilterSection>
 
           <FilterSection title="Categories">
@@ -1240,6 +1273,7 @@ export function Influencers() {
     q: search,
     page: String(page),
     sort,
+    ...(filters.gender ? { gender: filters.gender } : {}),
     ...(filters.location ? { location: filters.location } : {}),
     ...(filters.prAvailability ? { prAvailability: filters.prAvailability } : {}),
     ...(filters.prLocation ? { prLocation: filters.prLocation } : {}),
@@ -1432,6 +1466,20 @@ export function Influencers() {
       { label: "Edit influencer", icon: Pencil, onClick: () => open("edit", influencer) },
       { label: "Add social link", icon: LinkIcon, onClick: () => open("account", influencer) },
       {
+        label: "Generate Edit Form Link",
+        icon: Copy,
+        disabled: action.busy,
+        onClick: async () => {
+          try {
+            const result = await post(`/admin/influencers/${influencer.id}/edit-link`, {});
+            await navigator.clipboard.writeText(result.url);
+            setNotice(`Edit link for ${influencer.name} copied to clipboard.`);
+          } catch (e) {
+            setNotice("Edit link generated but clipboard copy failed.");
+          }
+        },
+      },
+      {
         label: "Refresh all platforms",
         icon: RefreshCw,
         disabled: action.busy || !hasAccounts,
@@ -1503,8 +1551,24 @@ export function Influencers() {
                 Refresh all
               </button>
             )}
-            {/* <button type="button" className="btn-light" onClick={() => open("apify")}>Import from URL</button> */}
-            {/* <button type="button" className="btn-light" onClick={() => open("import")}>Fetch via API</button> */}
+            {admin && (
+              <button
+                type="button"
+                className="btn-light"
+                onClick={async () => {
+                  try {
+                    const result = await post("/admin/influencers/form-link", {});
+                    await navigator.clipboard.writeText(result.url);
+                    setNotice("Registration link copied to clipboard: " + result.url);
+                  } catch (e) {
+                    setNotice("Link generated but clipboard copy failed. Check console.");
+                    console.info("[form-link]", e);
+                  }
+                }}
+              >
+                <Copy size={16} aria-hidden="true" /> Create Form Link
+              </button>
+            )}
             <button type="button" className="btn-primary" onClick={() => open("create")}>
               <Plus size={18} aria-hidden="true" /> Add influencer
             </button>
@@ -1667,6 +1731,7 @@ export function Influencers() {
                               "—"}
                           </p>
                           <p className="mt-1 text-xs text-muted">{influencer.location || "—"}</p>
+                          <p className="mt-1 text-xs text-muted">{genderLabel(influencer.gender)}</p>
                         </td>
                         <td className="px-4 py-4">
                           <p>{influencer.pr_package_available ? "Available" : "Not available"}</p>

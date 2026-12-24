@@ -14,16 +14,37 @@ const reply = (data, status = 200) => ({
 });
 export async function listUsers(req) {
   const q = z.string().max(100).default("").parse(req.query.q);
+  const gender = z.enum(["m", "f", "other"]).optional().parse(req.query.gender);
+  const approval = z.enum(["approved", "pending"]).optional().parse(req.query.approval);
+  const status = z.enum(["active", "suspended"]).optional().parse(req.query.status);
+  const role = z
+    .enum(["company", "ugc_creator", "admin", "super_admin"])
+    .optional()
+    .parse(req.query.role);
   const p = page(req);
+  const conditions = ["(name LIKE ? OR email LIKE ?)"];
   const args = [`%${q}%`, `%${q}%`];
-  const where =
-    "WHERE " +
-    (req.user.role === "super_admin"
-      ? ""
-      : "role IN ('company','ugc_creator') AND ") +
-    "(name LIKE ? OR email LIKE ?)";
+  if (gender) {
+    conditions.push("gender=?");
+    args.push(gender);
+  }
+  if (approval)
+    conditions.push(
+      approval === "approved" ? "approved_at IS NOT NULL" : "approved_at IS NULL",
+    );
+  if (status) {
+    conditions.push("active=?");
+    args.push(status === "active" ? 1 : 0);
+  }
+  if (role) {
+    conditions.push("role=?");
+    args.push(role);
+  }
+  const where = `WHERE ${
+    req.user.role === "super_admin" ? "" : "role IN ('company','ugc_creator') AND "
+  }${conditions.join(" AND ")}`;
   const list = await repo.listUsersQuery1(
-    "SELECT id,name,email,role,active,email_verified_at,approved_at,created_at FROM users " +
+    "SELECT id,name,email,role,gender,active,email_verified_at,approved_at,created_at FROM users " +
       where +
       " ORDER BY id DESC LIMIT 25 OFFSET ?",
     [...args, (p - 1) * 25],

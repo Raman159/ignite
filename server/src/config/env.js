@@ -23,16 +23,22 @@ function normalizeOrigin(value) {
   return url.origin;
 }
 const origin = normalizeOrigin(e.APP_ORIGIN || "http://localhost:5173");
+const production = e.NODE_ENV === "production";
 const configuredOrigins = (e.CORS_ORIGINS || "")
   .split(",")
   .map((value) => value.trim())
   .filter(Boolean);
 export const config = {
-  production: e.NODE_ENV === 'production',
+  production,
   port: Number(e.PORT || 5000),
   origin,
   corsOrigins: [...new Set(
-    (configuredOrigins.length ? configuredOrigins : [origin]).map(normalizeOrigin),
+    [
+      ...(configuredOrigins.length ? configuredOrigins : [origin]),
+      ...(production
+        ? []
+        : ["http://localhost:5173", "http://127.0.0.1:5173"]),
+    ].map(normalizeOrigin),
   )],
   secret: e.JWT_SECRET,
   db: {

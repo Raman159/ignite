@@ -6,6 +6,7 @@ CREATE TABLE
         email VARCHAR(254) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
         phone VARCHAR(30),
+        gender ENUM ('m', 'f', 'other') NOT NULL DEFAULT 'other',
         bio TEXT,
         province VARCHAR(80),
         district VARCHAR(80),
@@ -193,6 +194,10 @@ CREATE TABLE
         instagram_url VARCHAR(500) NULL,
         tiktok_url VARCHAR(500) NULL,
         youtube_url VARCHAR(500) NULL,
+        facebook_followers BIGINT UNSIGNED NULL,
+        instagram_followers BIGINT UNSIGNED NULL,
+        tiktok_followers BIGINT UNSIGNED NULL,
+        youtube_followers BIGINT UNSIGNED NULL,
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
@@ -234,6 +239,7 @@ CREATE TABLE
     IF NOT EXISTS influencers (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(160) NOT NULL,
+        gender ENUM ('m', 'f', 'other') NULL,
         bio TEXT NULL,
         category VARCHAR(100) NULL,
         categories JSON NULL,

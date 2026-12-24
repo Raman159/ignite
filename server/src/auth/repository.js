@@ -1,5 +1,5 @@
 import { rows, one } from '../config/database.js';
-export const controllerQuery1 = (args = [], db) => rows('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)', args, db);
+export const controllerQuery1 = (args = [], db) => rows('INSERT INTO users(name,email,password_hash,role,gender) VALUES(?,?,?,?,?)', args, db);
 export const controllerQuery2 = (args = [], db) => one('SELECT * FROM users WHERE id=?', args, db);
 export const controllerQuery3 = (args = [], db) => one('SELECT * FROM users WHERE email=?', args, db);
 export const controllerQuery4 = (args = [], db) => rows('DELETE FROM sessions WHERE id=?', args, db);
