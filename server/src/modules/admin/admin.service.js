@@ -22,6 +22,8 @@ export async function listUsers(req) {
     .optional()
     .parse(req.query.role);
   const p = page(req);
+  const hasGender = await repo.genderColumnExists();
+  const genderSelect = hasGender ? "gender" : "'' AS gender";
   const conditions = ["(name LIKE ? OR email LIKE ?)"];
   const args = [`%${q}%`, `%${q}%`];
   if (gender) {
@@ -44,7 +46,7 @@ export async function listUsers(req) {
     req.user.role === "super_admin" ? "" : "role IN ('company','ugc_creator') AND "
   }${conditions.join(" AND ")}`;
   const list = await repo.listUsersQuery1(
-    "SELECT id,name,email,role,gender,active,email_verified_at,approved_at,created_at FROM users " +
+    `SELECT id,name,email,role,${genderSelect},active,email_verified_at,approved_at,created_at FROM users ` +
       where +
       " ORDER BY id DESC LIMIT 25 OFFSET ?",
     [...args, (p - 1) * 25],

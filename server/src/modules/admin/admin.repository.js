@@ -1,4 +1,13 @@
 import { rows, one } from "../../config/database.js";
+let genderColumnResolved;
+export const genderColumnExists = async () => {
+  if (genderColumnResolved !== undefined) return genderColumnResolved;
+  const result = await one(
+    "SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'gender'",
+  );
+  genderColumnResolved = Number(result.n) > 0;
+  return genderColumnResolved;
+};
 export const listUsersQuery1 = (sql, args = [], db) => rows(sql, args, db);
 export const listUsersQuery2 = (sql, args = [], db) => one(sql, args, db);
 export const updateUserQuery1 = (args = [], db) =>
