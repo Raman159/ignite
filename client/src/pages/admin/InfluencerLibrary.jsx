@@ -411,16 +411,16 @@ export function InfluencerLibrary() {
             <Empty>No influencers found in the library.</Empty>
           ) : (
             <>
-              <div className="panel overflow-x-auto p-0">
-                <table className="w-full min-w-[700px] border-collapse text-left text-sm">
-                  <thead>
+              <div className="panel overflow-visible p-0">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead className="sticky top-[72px] z-30">
                     <tr className="border-b bg-gray-50 text-xs uppercase tracking-wide text-muted">
-                      <th className="px-4 py-3">Influencer</th>
-                      <th className="px-4 py-3">Email</th>
-                      <th className="px-4 py-3">Social Accounts</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Submitted</th>
-                      <th className="px-4 py-3">Actions</th>
+                      <th className="bg-gray-50 px-4 py-3">Influencer</th>
+                      <th className="bg-gray-50 px-4 py-3">Email</th>
+                      <th className="bg-gray-50 px-4 py-3">Social Accounts</th>
+                      <th className="bg-gray-50 px-4 py-3">Status</th>
+                      <th className="bg-gray-50 px-4 py-3">Submitted</th>
+                      <th className="bg-gray-50 px-4 py-3">Actions</th>
                     </tr>
                   </thead>
                   <tbody>

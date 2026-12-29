@@ -447,22 +447,33 @@ export async function refreshAccount(influencerId, accountId) {
 async function refreshAccounts(accounts) {
   const failures = [];
   const updatedAccounts = [];
+  const results = await Promise.all(
+    accounts.map(async (account) => {
+      try {
+        const result = await refreshAccount(account.influencer_id, account.id);
+        return { account: result.account, failure: null };
+      } catch (error) {
+        return {
+          account: null,
+          failure: {
+            accountId: String(account.id),
+            influencer: account.influencer_name,
+            provider: account.provider,
+            message: error.status
+              ? error.message
+              : "Account refresh failed due to a server error.",
+          },
+        };
+      }
+    }),
+  );
   let refreshed = 0;
-  for (const account of accounts) {
-    try {
-      const result = await refreshAccount(account.influencer_id, account.id);
+  for (const result of results) {
+    if (result.account) {
       updatedAccounts.push(result.account);
       refreshed += 1;
-    } catch (error) {
-      failures.push({
-        accountId: String(account.id),
-        influencer: account.influencer_name,
-        provider: account.provider,
-        message: error.status
-          ? error.message
-          : "Account refresh failed due to a server error.",
-      });
     }
+    if (result.failure) failures.push(result.failure);
   }
   return {
     refreshed,

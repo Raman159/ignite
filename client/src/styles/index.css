@@ -18,6 +18,89 @@
   --motion-ease: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
+/* Authenticated dashboard homepage palette. This intentionally changes surfaces only,
+   leaving dashboard typography and control styling unchanged. */
+.dashboard-theme {
+  background: #f3efe4;
+}
+
+.dashboard-theme > aside,
+.dashboard-theme > div > header,
+.dashboard-theme > div > main {
+  background: #f3efe4;
+}
+
+.dashboard-theme > div > header {
+  border-bottom: 1px solid #aeb9e8;
+}
+
+.dashboard-theme > aside {
+  border-right: 1px solid #aeb9e8;
+}
+
+.dashboard-theme .panel {
+  background: #fffcf3;
+  border-color: #c9c5b5;
+  box-shadow: 0 2px 10px rgba(20, 24, 104, 0.07);
+}
+
+/* Dashboard surfaces need stronger contrast than the workspace default.
+   Control/button classes are intentionally not overridden here. */
+.dashboard-theme .text-muted {
+  color: #62658a !important;
+}
+
+.dashboard-theme table {
+  color: #141868;
+  background: #fffcf3;
+}
+
+.dashboard-theme th {
+  background: #eee9db !important;
+  color: #141868 !important;
+  border-bottom: 1px solid #9aa6d8;
+}
+
+.dashboard-theme td {
+  border-color: #d8d4c5;
+}
+
+.dashboard-theme tbody tr {
+  background: #fffcf3;
+}
+
+.dashboard-theme tbody tr:nth-child(even) {
+  background: #f8f5ea;
+}
+
+.dashboard-theme tbody tr:hover {
+  background: #f0ecdf;
+}
+
+.dashboard-theme div.rounded-2xl.border {
+  border-color: #c9c5b5;
+  background: #fffcf3;
+}
+
+.dashboard-theme input,
+.dashboard-theme select {
+  background: #fffcf3;
+  color: #141868;
+  border-color: #9aa6d8;
+}
+
+.dashboard-theme input::placeholder {
+  color: #77799a;
+}
+
+.dashboard-theme aside nav a {
+  color: #555985;
+}
+
+.dashboard-theme aside nav a[class*="bg-orange-50"] {
+  color: #141868;
+}
+
 @layer base {
   body {
     @apply bg-canvas text-ink antialiased;

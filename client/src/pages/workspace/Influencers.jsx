@@ -1690,17 +1690,18 @@ export function Influencers() {
             {!result.items.length ? (
               <Empty>{archived ? "No archived influencers." : "No influencers found."}</Empty>
             ) : view === "table" ? (
-              <div className="panel overflow-x-auto p-0">
+              <div className="panel overflow-visible p-0">
                 <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b bg-gray-50 text-xs uppercase tracking-wide text-muted">
-                      <th className="px-4 py-3">Influencer</th>
-                      <th className="px-4 py-3">Category / location</th>
-                      <th className="px-4 py-3">PR package</th>
+                      <th className="sticky top-[72px] z-30 w-16 bg-gray-50 px-4 py-3">S.N.</th>
+                      <th className="sticky top-[72px] z-30 bg-gray-50 px-4 py-3">Influencer</th>
+                      <th className="sticky top-[72px] z-30 bg-gray-50 px-4 py-3">Category / location</th>
+                      <th className="sticky top-[72px] z-30 bg-gray-50 px-4 py-3">PR package</th>
                       {platforms.map((provider) => {
                         const Icon = platformIcons[provider];
                         return (
-                          <th className="px-4 py-3 text-center" key={provider}>
+                          <th className="sticky top-[72px] z-30 bg-gray-50 px-4 py-3 text-center" key={provider}>
                             <span className="inline-flex items-center gap-2 normal-case" title={provider}>
                               <Icon size={18} aria-hidden="true" />
                               <span className="sr-only">{provider}</span>
@@ -1708,13 +1709,16 @@ export function Influencers() {
                           </th>
                         );
                       })}
-                      <th className="px-4 py-3">Work</th>
-                      {admin && <th className="px-4 py-3">Actions</th>}
+                      <th className="sticky top-[72px] z-30 bg-gray-50 px-4 py-3">Work</th>
+                      {admin && <th className="sticky top-[72px] z-30 bg-gray-50 px-4 py-3">Actions</th>}
                     </tr>
                   </thead>
                   <tbody>
-                    {result.items.map((influencer) => (
+                    {result.items.map((influencer, index) => (
                       <tr className="border-b last:border-0" key={influencer.id}>
+                        <td className="px-4 py-4 text-muted">
+                          {(page - 1) * 15 + index + 1}
+                        </td>
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3">
                             {renderAvatar(influencer)}
@@ -1751,7 +1755,11 @@ export function Influencers() {
                                     <p className="text-xs text-muted">@{social.handle}</p>
                                   )}
                                   <FollowerCount account={social} />
-                                  {date && <p className="mt-1 text-xs text-muted">{date}</p>}
+                                  {date && (
+                                    <p className="mt-1 text-xs text-muted" title={social.scraping_source ? `Source: ${social.scraping_source}` : undefined}>
+                                      {date}
+                                    </p>
+                                  )}
                                 </>
                               ) : (
                                 <span className="text-muted">—</span>
@@ -1772,10 +1780,13 @@ export function Influencers() {
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {result.items.map((influencer) => (
+                {result.items.map((influencer, index) => (
                   <article className="panel grid content-start gap-4" key={influencer.id}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent">
+                          {(page - 1) * 15 + index + 1}
+                        </span>
                         {renderAvatar(influencer, true)}
                         <div>
                           <h2>{influencer.name}</h2>
@@ -1825,7 +1836,9 @@ export function Influencers() {
                               )}
                               {social.fetched_at && (
                                 <span className="ml-auto shrink-0 whitespace-nowrap text-xs text-muted">
-                                  Updated {refreshedDate(social.fetched_at)}
+                                  <span title={social.scraping_source ? `Source: ${social.scraping_source}` : undefined}>
+                                    Updated {refreshedDate(social.fetched_at)}
+                                  </span>
                                 </span>
                               )}
                             </div>

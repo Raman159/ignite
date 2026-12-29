@@ -272,6 +272,7 @@ CREATE TABLE
             profile_image_url VARCHAR(500) NULL,
             followers BIGINT UNSIGNED NULL,
             source ENUM ('manual', 'api') NOT NULL DEFAULT 'manual',
+            scraping_source VARCHAR(191) NULL,
             fetched_at DATETIME NULL,
             auto_refresh_enabled BOOLEAN NOT NULL DEFAULT TRUE,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

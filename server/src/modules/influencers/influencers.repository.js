@@ -103,7 +103,7 @@ export async function list(
   if (items.length) {
     const ids = items.map((x) => x.id);
     const accounts = await rows(
-      `SELECT id,influencer_id,provider,external_id,handle,display_name,profile_url,profile_image_url,followers,source,fetched_at,auto_refresh_enabled FROM influencer_social_accounts WHERE influencer_id IN (${ids.map(() => "?").join(",")}) ORDER BY provider`,
+      `SELECT id,influencer_id,provider,external_id,handle,display_name,profile_url,profile_image_url,followers,source,scraping_source,fetched_at,auto_refresh_enabled FROM influencer_social_accounts WHERE influencer_id IN (${ids.map(() => "?").join(",")}) ORDER BY provider`,
       ids,
     );
     for (const item of items)
@@ -288,7 +288,7 @@ export const setProfileAutoRefresh = (influencerId, enabled) =>
 export const listAccountsForInfluencer = (influencerId) =>
   rows(
     `SELECT a.id,a.influencer_id,a.provider,a.handle,a.display_name,a.profile_url,
-            a.profile_image_url,a.followers,a.source,a.fetched_at,a.auto_refresh_enabled,
+           a.profile_image_url,a.followers,a.source,a.scraping_source,a.fetched_at,a.auto_refresh_enabled,
             a.external_id,i.name influencer_name
      FROM influencer_social_accounts a
      JOIN influencers i ON i.id=a.influencer_id
@@ -326,7 +326,7 @@ export const listRefreshableAccounts = () =>
   );
 export const insertAccount = (id, a, db) =>
   rows(
-    "INSERT INTO influencer_social_accounts(influencer_id,provider,external_id,handle,display_name,profile_url,profile_image_url,followers,source,fetched_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, IF(?='api',UTC_TIMESTAMP(),NULL))",
+    "INSERT INTO influencer_social_accounts(influencer_id,provider,external_id,handle,display_name,profile_url,profile_image_url,followers,source,scraping_source,fetched_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(?='api',UTC_TIMESTAMP(),NULL))",
     [
       id,
       a.provider,
@@ -337,13 +337,14 @@ export const insertAccount = (id, a, db) =>
       a.profile_image_url ?? null,
       a.followers ?? null,
       a.source,
+      a.scraping_source ?? null,
       a.source,
     ],
     db,
   );
 export const updateAccount = (id, a, db) =>
   rows(
-    "UPDATE influencer_social_accounts SET external_id=?,handle=?,display_name=?,profile_url=?,profile_image_url=?,followers=?,source=?,fetched_at=IF(?='api',UTC_TIMESTAMP(),NULL) WHERE id=?",
+    "UPDATE influencer_social_accounts SET external_id=?,handle=?,display_name=?,profile_url=?,profile_image_url=?,followers=?,source=?,scraping_source=?,fetched_at=IF(?='api',UTC_TIMESTAMP(),NULL) WHERE id=?",
     [
       a.external_id ?? null,
       a.handle ?? null,
@@ -352,6 +353,7 @@ export const updateAccount = (id, a, db) =>
       a.profile_image_url ?? null,
       a.followers ?? null,
       a.source,
+      a.scraping_source ?? null,
       a.source,
       id,
     ],

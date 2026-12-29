@@ -98,7 +98,7 @@ export function AppShell() {
                 : true,
   );
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="dashboard-theme min-h-screen lg:flex">
       <aside
         className={`${mobile ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 w-64 flex-col border-r bg-white p-5 lg:flex`}
       >

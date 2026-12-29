@@ -5,6 +5,58 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useAction } from "../../hooks/useAction.js";
 import { ErrorBox, Field } from "../../components/ui.jsx";
 import { Logo } from "../../components/Logo.jsx";
+
+const AUTH_STYLES = String.raw`
+@font-face{font-family:"Bagel Fat One";src:url(/assets/fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/assets/fonts/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+.auth-theme{
+  --cream:#F3EFE4;--paper:#FFFCF3;--blue:#1F3FD0;--navy:#141868;--pink:#FF5A96;--yellow:#FFD83B;
+  min-height:100vh;background:var(--cream);color:var(--navy);font-family:"Instrument Sans",system-ui,sans-serif;
+}
+.auth-theme *{box-sizing:border-box}
+.auth-showcase{position:relative;overflow:hidden;background:var(--cream);border-right:2px solid var(--blue);padding:clamp(28px,4vw,56px)}
+.auth-brand a{color:var(--blue)!important;font-family:"Instrument Sans",system-ui,sans-serif}
+.auth-brand a>span:first-child{background:var(--yellow)!important;color:var(--blue)!important;border:2px solid var(--blue);border-radius:50%!important;box-shadow:3px 3px 0 var(--pink)}
+.auth-brand a>span:last-child{color:var(--pink)!important}
+.auth-copy{max-width:580px;margin:auto 0}
+.auth-eyebrow{color:var(--blue);font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.auth-headline{margin:18px 0 22px;color:var(--blue)!important;font-family:"Bagel Fat One",system-ui,sans-serif!important;font-size:clamp(54px,5.8vw,86px)!important;line-height:.96!important;font-weight:400!important;letter-spacing:-.01em;text-shadow:.055em .045em 0 var(--pink)}
+.auth-headline span{display:block;color:var(--blue);position:relative;width:max-content}
+.auth-headline span::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-.08em;height:.12em;background:var(--yellow);border-radius:999px;transform:rotate(-2deg)}
+.auth-lede{max-width:470px;font-size:18px;line-height:1.55;color:#3d4078}
+.auth-doodle{position:absolute;width:90px;height:90px;right:7%;top:18%;color:var(--blue);opacity:.95}
+.auth-doodle::after{inset:18px;background:var(--pink)}
+.auth-form-side{display:grid;place-items:center;background:var(--paper);padding:clamp(28px,5vw,72px)}
+.auth-card{width:min(100%,470px)}
+.auth-card h1{color:var(--blue)!important;font-family:"Bagel Fat One",system-ui,sans-serif!important;font-size:52px!important;line-height:1!important;font-weight:400!important}
+.auth-card>p{color:#55598a!important}
+.auth-card form{gap:18px}
+.auth-card .field{gap:7px;color:var(--navy);font-weight:700}
+.auth-card input,.auth-card select{height:48px;border:2px solid var(--blue)!important;border-radius:12px!important;background:var(--paper)!important;color:var(--navy)!important;box-shadow:3px 3px 0 #d9d2bc;font-family:"Instrument Sans",system-ui,sans-serif}
+.auth-card input:focus,.auth-card select:focus{border-color:var(--pink)!important;box-shadow:3px 3px 0 var(--yellow);outline:none}
+.auth-card .btn-primary{height:52px;border:2px solid var(--blue);border-radius:0;background:var(--blue)!important;color:var(--paper)!important;font-size:16px;box-shadow:5px 6px 0 var(--pink)}
+.auth-card .btn-primary:hover:not(:disabled){background:var(--navy)!important}
+.auth-card .btn-primary:active:not(:disabled){transform:translate(5px,6px)!important;box-shadow:none}
+.auth-card .btn-light{border:2px solid var(--blue);border-radius:0;background:var(--yellow)!important;color:var(--navy)!important;box-shadow:5px 6px 0 var(--blue)}
+.auth-card .link{color:var(--blue)!important;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:5px}
+@media(max-width:1023px){
+  .auth-theme{grid-template-columns:1fr}
+  .auth-showcase{min-height:310px;border-right:0;border-bottom:2px solid var(--blue);padding:28px}
+  .auth-copy{margin-top:54px}
+  .auth-headline{font-size:48px!important}
+  .auth-doodle{width:64px;height:64px;right:8%;top:100px}
+  .auth-form-side{min-height:calc(100vh - 310px)}
+}
+@media(max-width:640px){
+  .auth-showcase{min-height:250px}
+  .auth-copy{margin-top:44px}
+  .auth-headline{font-size:40px!important}
+  .auth-lede{display:none}
+  .auth-doodle{display:none}
+  .auth-form-side{align-items:start;padding:38px 20px}
+  .auth-card h1{font-size:44px!important}
+}
+`;
 export function AuthPage({ mode }) {
   const nav = useNavigate(),
     [params] = useSearchParams(),
@@ -64,26 +116,30 @@ export function AuthPage({ mode }) {
     });
   }
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="flex flex-col bg-white p-8 text-ink lg:p-14">
-        <Logo />
-        <div className="my-auto py-10">
-          <p className="eyebrow">Ignite by Ads Digital</p>
-          <h1 className="mt-4 text-5xl leading-tight lg:text-6xl">
+    <>
+      <style>{AUTH_STYLES}</style>
+      <div className="auth-theme grid min-h-screen lg:grid-cols-2">
+      <aside className="auth-showcase flex flex-col">
+        <div className="auth-brand">
+          <Logo />
+        </div>
+        <div className="auth-copy py-10">
+          <p className="auth-eyebrow">Ignite by Ads Digital</p>
+          <h2 className="auth-headline">
             Good connections.
-            <br />
-            <span className="text-accent">Great work.</span>
-          </h1>
-          <p className="mt-5 max-w-md text-muted">
+            <span>Great work.</span>
+          </h2>
+          <p className="auth-lede">
             The workspace for companies and UGC creators to collaborate with
             confidence.
           </p>
         </div>
-      </div>
-      <div className="grid place-items-center p-6">
-        <div className="w-full max-w-md">
+        <div className="auth-doodle" aria-hidden="true" />
+      </aside>
+      <main className="auth-form-side">
+        <div className="auth-card">
           <h1>{title}</h1>
-          <p className="mb-7 mt-2 text-sm text-muted">
+          <p className="mb-7 mt-3 text-sm">
             {register
               ? "Choose the account that fits you."
               : "Continue to your Ignite workspace."}
@@ -177,7 +233,8 @@ export function AuthPage({ mode }) {
             </Link>
           </div>
         </div>
+      </main>
       </div>
-    </div>
+    </>
   );
 }

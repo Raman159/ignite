@@ -6,7 +6,8 @@ import { downloadFirstAvatar } from "./avatar.js";
 const ACTORS = {
   instagram: "dSCLg0C3YEZ83HzYX",   // apify/instagram-profile-scraper
   tiktok:    "GdWCkxBtKWOsKjdch",   // clockworks/tiktok-scraper
-  facebook:  "apify/facebook-pages-scraper",
+  facebook: "clappi/facebook-profile-scraper",
+  facebookPages: "apify/facebook-pages-scraper",
 };
 
 function client() {
@@ -30,13 +31,67 @@ export function detectPlatform(identifier) {
   return null;
 }
 
-function extractHandle(identifier, platform) {
+export function normalizeFacebookUrl(identifier) {
+  const text = String(identifier ?? "").trim();
+  if (!text) return null;
+  let u;
+  try {
+    u = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.toLowerCase().replace(/^www\./, "");
+  if (!["facebook.com", "fb.com"].includes(host)) return null;
+  if (u.protocol !== "https:" || u.username || u.password) return null;
+
+  if (u.pathname.replace(/\/+$/, "") === "/profile.php") {
+    const id = u.searchParams.get("id");
+    return /^\d+$/.test(id || "") ? `https://www.facebook.com/profile.php?id=${id}` : null;
+  }
+  const segments = u.pathname.split("/").filter(Boolean);
+  if (!segments.length) return null;
+  if (segments[0] === "people" && segments.length >= 3 && /^\d+$/.test(segments.at(-1)))
+    return `https://www.facebook.com/people/${encodeURIComponent(segments[1])}/${segments.at(-1)}/`;
+  if (segments[0] === "pages" && segments.length >= 3 && /^\d+$/.test(segments.at(-1)))
+    return `https://www.facebook.com/pages/${encodeURIComponent(segments[1])}/${segments.at(-1)}/`;
+  if (segments.length !== 1) return null;
+  if (!/^[A-Za-z0-9_.-]+$/.test(segments[0])) return null;
+  return `https://www.facebook.com/${segments[0]}`;
+}
+
+export function extractFacebookNumericId(identifier) {
   const u = parseUrl(identifier);
-  if (!u) return identifier.replace(/^@/, "");
+  if (!u) return null;
+  if (u.pathname.replace(/\/+$/, "") === "/profile.php")
+    return /^\d+$/.test(u.searchParams.get("id") || "") ? u.searchParams.get("id") : null;
+  const segments = u.pathname.split("/").filter(Boolean);
+  if (["people", "pages"].includes(segments[0]) && /^\d+$/.test(segments.at(-1)))
+    return segments.at(-1);
+  return null;
+}
+
+export function extractHandle(identifier, platform) {
+  const text = String(identifier ?? "").trim();
+  if (!text) return null;
+  const isBareHandle =
+    !/^https?:\/\//i.test(text) &&
+    !text.includes("/") &&
+    !/\s/.test(text);
+  if (platform === "facebook" && isBareHandle)
+    return text.replace(/^@/, "") || null;
+
+  const u = parseUrl(text);
+  if (!u) return text.replace(/^@/, "");
   const p = u.pathname.replace(/\/$/, "");
   if (platform === "instagram") return p.match(/^\/([A-Za-z0-9_.]+)/)?.[1] ?? null;
   if (platform === "tiktok")    return p.match(/^\/@?([A-Za-z0-9_.]+)/)?.[1] ?? null;
-  if (platform === "facebook")  return p.match(/^\/([A-Za-z0-9_.]+)/)?.[1] ?? null;
+  if (platform === "facebook") {
+    const normalized = normalizeFacebookUrl(text);
+    if (!normalized) return null;
+    return extractFacebookNumericId(normalized) ||
+      new URL(normalized).pathname.split("/").filter(Boolean)[0] ||
+      null;
+  }
   return null;
 }
 
@@ -511,22 +566,67 @@ export async function fetchTikTok(identifier) {
 // apify/facebook-pages-scraper output fields (from Apify docs):
 //   title, url, likes, followers, profilePictureUrl, username, pageId
 export async function fetchFacebook(identifier) {
-  const handle = extractHandle(identifier, "facebook");
-  if (!handle) fail(400, "Could not extract Facebook page handle from URL.");
-  const pageUrl = `https://www.facebook.com/${handle}`;
-  const item = await runActor(ACTORS.facebook, {
-    startUrls: [{ url: pageUrl }],
-  });
-  // Exact field names from apify/facebook-pages-scraper documentation
+  const text = String(identifier ?? "").trim();
+  const bareHandle = !/^https?:\/\//i.test(text) &&
+    /^[A-Za-z0-9_.-]+$/.test(text);
+  const profileUrl = bareHandle
+    ? `https://www.facebook.com/${text.replace(/^@/, "")}`
+    : normalizeFacebookUrl(text);
+  if (!profileUrl) fail(400, "Provide a valid Facebook profile or Page URL.");
+
+  const numericId = extractFacebookNumericId(profileUrl);
+  const handle = numericId ||
+    new URL(profileUrl).pathname.split("/").filter(Boolean)[0] ||
+    null;
+  if (!handle) fail(400, "Could not extract Facebook profile identifier.");
+
+  let item;
+  let actorUsed = ACTORS.facebook;
+  try {
+    item = await runActor(ACTORS.facebook, { profileUrls: [profileUrl] });
+  } catch (error) {
+    const isProfileUrl = /^https:\/\/www\.facebook\.com\/(profile\.php\?|people\/)/i.test(profileUrl);
+    if (error?.status === 404 && isProfileUrl)
+      fail(404, "This numeric Facebook profile or Page is unavailable, private, or returned no data. Check the URL and profile visibility.");
+    if (error?.status === 404 && !isProfileUrl) {
+      console.warn("[facebook] profile actor returned no data; trying Facebook Pages actor", {
+        actor: ACTORS.facebookPages,
+        urlHost: new URL(profileUrl).hostname,
+      });
+      item = await runActor(ACTORS.facebookPages, {
+        startUrls: [{ url: profileUrl }],
+      });
+      actorUsed = ACTORS.facebookPages;
+    } else {
+      throw error;
+    }
+  }
+  if (String(item?.status || "").toLowerCase() === "unavailable")
+    fail(404, "This Facebook profile or Page is unavailable or private. Check the URL and profile visibility.");
+
+  const name = item.name ?? item.title ?? item.pageName;
+  const externalId = item.userId ?? item.facebookId ?? item.pageId ?? item.id ?? numericId ?? handle;
+  if (!name && !item.username && !item.pageName)
+    fail(502, "Facebook scraper returned no usable profile data.");
   const followers = item.followers ?? item.likes ?? null;
-  // profilePhoto is a Facebook page permalink; personalProfile contains direct image URLs.
-  const profile_image_url = await downloadFirstAvatar(facebookAvatarSources(item));
+  const profileImage = item.profilePic ??
+    item.profilePictureUrl ??
+    item.profilePicUrl ??
+    null;
+  const profile_image_url = await downloadFirstAvatar(
+    profileImage ? [profileImage] : facebookAvatarSources(item),
+  );
+  console.info("[facebook] profile scraped", {
+    actor: actorUsed,
+    pageType: item.pageType || (numericId ? "numeric-profile" : "unknown"),
+  });
   return {
-    name: normalizeFacebookName(item.title ?? item.name ?? handle),
-    external_id: String(item.pageId ?? item.id ?? handle),
-    handle: String(item.username ?? handle).toLowerCase(),
-    profile_url: item.url ?? pageUrl,
+    name: normalizeFacebookName(name ?? item.username ?? handle),
+    external_id: String(externalId),
+    handle: String(item.username ?? item.pageName ?? handle).toLowerCase(),
+    profile_url: item.url ?? item.pageUrl ?? profileUrl,
     profile_image_url,
     followers: followers != null ? String(followers) : null,
+    scraping_source: actorUsed,
   };
 }

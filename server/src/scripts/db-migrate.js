@@ -21,6 +21,7 @@ try {
     "013_user_gender.sql",
     "014_influencer_gender.sql",
     "015_creator_social_followers.sql",
+    "018_influencer_scraping_source.sql",
   ]) {
     await c.query(
       await readFile(
