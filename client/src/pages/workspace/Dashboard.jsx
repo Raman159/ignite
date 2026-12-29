@@ -55,6 +55,9 @@ export function Dashboard() {
           </p>
         </Link>
       </div>
+      <div className="mt-4 text-xs text-muted">
+        <Link to="/privacy-terms" className="underline">Privacy Policy &amp; Terms of Use</Link>
+      </div>
     </>
   );
 }

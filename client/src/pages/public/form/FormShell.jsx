@@ -48,6 +48,9 @@ export function FormShell({ step, children, title, subtitle }) {
         </div>
         {children}
       </main>
+      <footer className="mx-auto max-w-3xl px-4 pb-6 text-xs text-muted">
+        <a href="/privacy-terms" className="underline">Privacy Policy &amp; Terms of Use</a>
+      </footer>
     </div>
   );
 }

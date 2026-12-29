@@ -1,5 +1,15 @@
 import React, { useState } from "react";
-import { ExternalLink, Search, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  ExternalLink,
+  Search,
+  ChevronDown,
+  ChevronUp,
+  Facebook,
+  Globe,
+  Instagram,
+  Music2,
+  Youtube,
+} from "lucide-react";
 import { useData } from "../../hooks/useData.js";
 import { api } from "../../api/client.js";
 import {
@@ -8,6 +18,18 @@ import {
 import { REVIEW_STATUSES } from "../../data/onboarding-form.js";
 
 const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+
+function SocialPlatformIcon({ provider, size = 16 }) {
+  const normalized = String(provider || "").trim().toLowerCase();
+  const Icon =
+    normalized === "facebook" ? Facebook :
+    normalized === "instagram" ? Instagram :
+    normalized === "tiktok" ? Music2 :
+    normalized === "youtube" ? Youtube :
+    Globe;
+
+  return <Icon size={size} aria-hidden="true" />;
+}
 
 function ReviewBadge({ status }) {
   const colors = {
@@ -59,7 +81,13 @@ function SocialAccountsList({ accounts }) {
       {accounts.map((a, i) => (
         <div key={i} className="rounded-xl border p-3 text-sm">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold capitalize">{a.provider}</span>
+            <span
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-700"
+              title={cap(a.provider)}
+              aria-label={cap(a.provider)}
+            >
+              <SocialPlatformIcon provider={a.provider} />
+            </span>
             {a.profile_url && (
               <a
                 href={a.profile_url}
@@ -71,7 +99,6 @@ function SocialAccountsList({ accounts }) {
               </a>
             )}
           </div>
-          {a.handle && <p className="text-muted">@{a.handle}</p>}
           {a.display_name && <p>{a.display_name}</p>}
           {a.followers != null && (
             <p className="text-muted">
@@ -435,22 +462,28 @@ export function InfluencerLibrary() {
                         </td>
                         <td className="px-4 py-3 text-muted">{inf.email || "—"}</td>
                         <td className="px-4 py-3">
-                          <div className="flex flex-wrap gap-1">
+                          <div className="flex flex-wrap gap-1.5">
                             {(inf.accounts || []).map((a) => (
-                              <span key={a.provider} className="inline-flex items-center gap-1">
+                              <span key={a.provider} className="inline-flex items-center">
                                 {a.profile_url ? (
                                   <a
                                     href={a.profile_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-accent hover:underline"
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-accent transition-colors hover:bg-accent hover:text-white"
+                                    title={cap(a.provider)}
+                                    aria-label={`View ${cap(a.provider)} profile`}
                                   >
-                                    {cap(a.provider)}
-                                    {a.handle ? ` @${a.handle}` : ""}
-                                    <ExternalLink size={10} />
+                                    <SocialPlatformIcon provider={a.provider} size={15} />
                                   </a>
                                 ) : (
-                                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-muted capitalize">{a.provider}</span>
+                                  <span
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-muted"
+                                    title={cap(a.provider)}
+                                    aria-label={cap(a.provider)}
+                                  >
+                                    <SocialPlatformIcon provider={a.provider} size={15} />
+                                  </span>
                                 )}
                               </span>
                             ))}

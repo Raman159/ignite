@@ -374,25 +374,78 @@ dialog[open]{animation:pop .4s var(--spring)}
 `;
 
 const IGNITE = {
-  categories: ["Fashion", "Food", "Travel", "Beauty", "Lifestyle", "Technology", "Comedy", "UGC"],
+  categories: [
+    "Fashion",
+    "Food",
+    "Travel",
+    "Beauty",
+    "Lifestyle",
+    "Technology",
+    "Comedy",
+    "UGC",
+  ],
   creators: [
-    { name: "Creator name", category: "Fashion",    platform: "Instagram", key: "fashion" },
-    { name: "Creator name", category: "Food",       platform: "TikTok",    key: "food" },
-    { name: "Creator name", category: "Travel",     platform: "YouTube",   key: "travel" },
-    { name: "Creator name", category: "Beauty",     platform: "TikTok",    key: "beauty" },
-    { name: "Creator name", category: "Lifestyle",  platform: "Instagram", key: "lifestyle" },
-    { name: "Creator name", category: "Technology", platform: "YouTube",   key: "tech" },
-    { name: "Creator name", category: "Comedy",     platform: "Facebook",  key: "comedy" },
-    { name: "Creator name", category: "UGC",        platform: "Instagram", key: "ugc" }
-  ].map(c => ({ placeholder: true, photo: `/assets/creator-${c.key}.webp`, video: `/assets/creator-${c.key}.mp4`,
-                profile: "/login", ...c })),
+    {
+      name: "Creator name",
+      category: "Fashion",
+      platform: "Instagram",
+      key: "fashion",
+    },
+    { name: "Creator name", category: "Food", platform: "TikTok", key: "food" },
+    {
+      name: "Creator name",
+      category: "Travel",
+      platform: "YouTube",
+      key: "travel",
+    },
+    {
+      name: "Creator name",
+      category: "Beauty",
+      platform: "TikTok",
+      key: "beauty",
+    },
+    {
+      name: "Creator name",
+      category: "Lifestyle",
+      platform: "Instagram",
+      key: "lifestyle",
+    },
+    {
+      name: "Creator name",
+      category: "Technology",
+      platform: "YouTube",
+      key: "tech",
+    },
+    {
+      name: "Creator name",
+      category: "Comedy",
+      platform: "Facebook",
+      key: "comedy",
+    },
+    {
+      name: "Creator name",
+      category: "UGC",
+      platform: "Instagram",
+      key: "ugc",
+    },
+  ].map((c) => ({
+    placeholder: true,
+    photo: `/assets/creator-${c.key}.webp`,
+    video: `/assets/creator-${c.key}.mp4`,
+    profile: "/login",
+    ...c,
+  })),
   films: [
     { title: "Campaign video", key: "campaign" },
     { title: "Product review", key: "review" },
     { title: "Lifestyle content", key: "lifestyle" },
     { title: "Unboxing", key: "unboxing" },
-    { title: "Authentic UGC", key: "ugc" }
-  ].map(f => ({ poster: `/assets/film-${f.key}.webp`, video: `/assets/film-${f.key}.mp4`, ...f })),
+    { title: "Authentic UGC", key: "ugc" },
+  ].map((f) => ({
+    poster: `/assets/film-${f.key}.webp`,
+    video: `/assets/film-${f.key}.mp4`,
+    ...f,
+  })),
   /* Replace each transparent PNG in /assets/logos/ with your logo; add the corresponding brand name for image alt text. */
   partners: [
     { name: "", src: "/assets/logos/logo-1.png" },
@@ -400,25 +453,60 @@ const IGNITE = {
     { name: "", src: "/assets/logos/logo-3.png" },
     { name: "", src: "/assets/logos/logo-4.png" },
     { name: "", src: "/assets/logos/logo-5.png" },
-    { name: "", src: "/assets/logos/logo-6.png" }
+    { name: "", src: "/assets/logos/logo-6.png" },
   ],
-  join: "/register?role=ugc_creator"
+  join: "/register?role=ugc_creator",
 };
 
-
 const words = ["Create", "Connect", "Collaborate", "Inspire", "Grow"];
-const platformIcon = { Instagram: "instagram", YouTube: "youtube", Facebook: "facebook", TikTok: "music-2" };
-const Icon = ({ name }) => <svg className="ic flex-none" aria-hidden="true"><use href={`#i-${name}`}/></svg>;
-const Spark = () => <svg className="spark flex-none" aria-hidden="true"><use href="#spark"/></svg>;
-const calmNow = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+const platformIcon = {
+  Instagram: "instagram",
+  YouTube: "youtube",
+  Facebook: "facebook",
+  TikTok: "music-2",
+};
+const Icon = ({ name }) => (
+  <svg className="ic flex-none" aria-hidden="true">
+    <use href={`#i-${name}`} />
+  </svg>
+);
+const Spark = () => (
+  <svg className="spark flex-none" aria-hidden="true">
+    <use href="#spark" />
+  </svg>
+);
+const calmNow = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+  document.documentElement.classList.contains("calm");
 
 function MarqueeContent() {
-  return <div className="marquee-in flex" aria-hidden="true" id="marquee">
-    {[0, 1].map(n => <div key={n}>{[...words, ...words].map((word, i) => <React.Fragment key={i}><span>{word}</span><Spark/></React.Fragment>)}</div>)}
-  </div>;
+  return (
+    <div className="marquee-in flex" aria-hidden="true" id="marquee">
+      {[0, 1].map((n) => (
+        <div key={n}>
+          {[...words, ...words].map((word, i) => (
+            <React.Fragment key={i}>
+              <span>{word}</span>
+              <Spark />
+            </React.Fragment>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
 }
 function VideoPreview({ src }) {
-  return <video muted loop playsInline preload="none" data-src={src} tabIndex={-1} aria-hidden="true"/>;
+  return (
+    <video
+      muted
+      loop
+      playsInline
+      preload="none"
+      data-src={src}
+      tabIndex={-1}
+      aria-hidden="true"
+    />
+  );
 }
 function stopVideo(box) {
   const video = box.querySelector("video");
@@ -436,15 +524,25 @@ function watchVideos(scope) {
     if (!video || calmNow()) return;
     if (!video.getAttribute("src")) {
       video.src = video.dataset.src;
-      video.addEventListener("playing", () => video.classList.add("ready"), { once: true, signal });
+      video.addEventListener("playing", () => video.classList.add("ready"), {
+        once: true,
+        signal,
+      });
     }
     box.classList.add("live");
     video.play().catch(() => {});
   }
-  const touchObserver = !hoverable && new IntersectionObserver(entries => {
-    entries.forEach(e => e.intersectionRatio > .75 ? play(e.target) : stopVideo(e.target));
-  }, { threshold: [0, .76] });
-  boxes.forEach(box => {
+  const touchObserver =
+    !hoverable &&
+    new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) =>
+          e.intersectionRatio > 0.75 ? play(e.target) : stopVideo(e.target),
+        );
+      },
+      { threshold: [0, 0.76] },
+    );
+  boxes.forEach((box) => {
     if (hoverable) {
       box.addEventListener("pointerenter", () => play(box), { signal });
       box.addEventListener("pointerleave", () => stopVideo(box), { signal });
@@ -452,22 +550,36 @@ function watchVideos(scope) {
       box.addEventListener("focusout", () => stopVideo(box), { signal });
     } else touchObserver.observe(box);
   });
-  return () => { controller.abort(); if (touchObserver) touchObserver.disconnect(); boxes.forEach(stopVideo); };
+  return () => {
+    controller.abort();
+    if (touchObserver) touchObserver.disconnect();
+    boxes.forEach(stopVideo);
+  };
 }
 function CreatorGallery() {
   const [category, setCategory] = useState("");
   const [arrows, setArrows] = useState({ left: false, right: true });
   const rail = useRef(null);
   const filters = useRef(null);
-  const list = IGNITE.creators.filter(c => !category || c.category === category);
+  const list = IGNITE.creators.filter(
+    (c) => !category || c.category === category,
+  );
   const updateArrows = () => {
     const el = rail.current;
-    if (el) setArrows({left: el.scrollLeft >= 4, right: el.scrollLeft <= el.scrollWidth - el.clientWidth - 4});
+    if (el)
+      setArrows({
+        left: el.scrollLeft >= 4,
+        right: el.scrollLeft <= el.scrollWidth - el.clientWidth - 4,
+      });
   };
   function step(dir) {
     const el = rail.current;
     const li = el?.querySelector("li");
-    if (li) el.scrollBy({ left: dir * (li.offsetWidth + 26) * 2, behavior: calmNow() ? "auto" : "smooth" });
+    if (li)
+      el.scrollBy({
+        left: dir * (li.offsetWidth + 26) * 2,
+        behavior: calmNow() ? "auto" : "smooth",
+      });
   }
   useEffect(() => {
     const el = rail.current;
@@ -475,172 +587,539 @@ function CreatorGallery() {
     updateArrows();
     const unwatch = watchVideos(el);
     window.addEventListener("resize", updateArrows);
-    return () => { unwatch(); window.removeEventListener("resize", updateArrows); };
+    return () => {
+      unwatch();
+      window.removeEventListener("resize", updateArrows);
+    };
   }, [category]);
-  return <section className="sec people" id="featured">
-    <div className="wrap people-head w-full">
-      <h2>Meet the <span className="ul relative">faces<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15C52 5 98 6 146 12s96 7 150-4"/></svg></span> behind the content.</h2>
-      <div className="arrows flex gap-[14px] pb-[8px]">
-        <button type="button" className="round grid place-items-center w-[52px] h-[52px]" data-dir="-1" aria-label="Previous creators" disabled={!arrows.left} onClick={() => step(-1)}><Icon name="chevron-left"/></button>
-        <button type="button" className="round grid place-items-center w-[52px] h-[52px]" data-dir="1" aria-label="Next creators" disabled={!arrows.right} onClick={() => step(1)}><Icon name="chevron-right"/></button>
+  return (
+    <section className="sec people" id="featured">
+      <div className="wrap people-head w-full">
+        <h2>
+          Meet the{" "}
+          <span className="ul relative">
+            faces
+            <svg
+              viewBox="0 0 300 24"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path pathLength="1" d="M4 15C52 5 98 6 146 12s96 7 150-4" />
+            </svg>
+          </span>{" "}
+          behind the content.
+        </h2>
+        <div className="arrows flex gap-[14px] pb-[8px]">
+          <button
+            type="button"
+            className="round grid place-items-center w-[52px] h-[52px]"
+            data-dir="-1"
+            aria-label="Previous creators"
+            disabled={!arrows.left}
+            onClick={() => step(-1)}
+          >
+            <Icon name="chevron-left" />
+          </button>
+          <button
+            type="button"
+            className="round grid place-items-center w-[52px] h-[52px]"
+            data-dir="1"
+            aria-label="Next creators"
+            disabled={!arrows.right}
+            onClick={() => step(1)}
+          >
+            <Icon name="chevron-right" />
+          </button>
+        </div>
       </div>
-    </div>
-    <div className="wrap filters w-full flex flex-wrap gap-[10px] mt-[32px]" id="filters" role="group" aria-label="Filter creators by category" ref={filters}>
-      {["All", ...IGNITE.categories].map(label => <button key={label} type="button" className="fbtn whitespace-nowrap min-h-[44px] rounded-[99px]" aria-pressed={category === (label === "All" ? "" : label)} onClick={e => {
-        const f = filters.current;
-        if (f.scrollWidth > f.clientWidth) f.scrollTo({left: e.currentTarget.offsetLeft - 40, behavior: calmNow() ? "auto" : "smooth"});
-        setCategory(label === "All" ? "" : label);
-      }}>{label}</button>)}
-    </div>
-    <ul className={`rail flex gap-[26px]${category ? " filtered" : ""}`} id="rail" ref={rail} tabIndex={0} aria-label="Featured creators" onScroll={updateArrows} onKeyDown={e => {
-      if (e.target === rail.current && /^Arrow(Left|Right)$/.test(e.key)) {e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1);}
-    }}>
-      {list.map((c, i) => <li key={`${category}:${c.key}`} className="pop" style={{"--i":i}}>
-        <article className="card vid"><div className="pic relative overflow-hidden rounded-[26px]">
-          <img src={c.photo} alt={`${c.category} creator${c.placeholder ? ", placeholder artwork" : ""}`} loading="lazy" width="720" height="900"/>
-          <VideoPreview src={c.video}/>{c.placeholder && <span className="tag absolute left-[12px] top-[12px] rounded-[99px]">Placeholder</span>}
-          <a className="view absolute flex items-center justify-center left-[14px] right-[14px] bottom-[14px] min-h-[48px] gap-[8px] rounded-[99px]" href={c.profile} aria-label={`View profile, ${c.category} creator`}>View profile <Icon name="arrow-up-right"/></a></div>
-          <div className="meta flex justify-between items-start gap-[10px] mt-[20px]"><div><b>{c.name}</b>{c.category}</div><span className="plat"><Icon name={platformIcon[c.platform] || "play"}/>{c.platform}</span></div>
-        </article>
-      </li>)}
-      <li key={`join:${category}`} className="pop j" style={{"--i":list.length}}><div className="joincard flex flex-col justify-between items-start rounded-[26px] gap-[20px]"><Spark/><b>{category ? `Create ${category === "UGC" ? category : category.toLowerCase()} content? This spot could be yours.` : "Make content? This spot could be yours."}</b><a className="btn sm inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]" href={IGNITE.join}>Join as a creator <Icon name="arrow-up-right"/></a></div></li>
-    </ul>
-    <p className="wrap ph-note w-full">Placeholder profiles. No creator shown here is a real person or an endorsement.</p>
-  </section>;
+      <div
+        className="wrap filters w-full flex flex-wrap gap-[10px] mt-[32px]"
+        id="filters"
+        role="group"
+        aria-label="Filter creators by category"
+        ref={filters}
+      >
+        {["All", ...IGNITE.categories].map((label) => (
+          <button
+            key={label}
+            type="button"
+            className="fbtn whitespace-nowrap min-h-[44px] rounded-[99px]"
+            aria-pressed={category === (label === "All" ? "" : label)}
+            onClick={(e) => {
+              const f = filters.current;
+              if (f.scrollWidth > f.clientWidth)
+                f.scrollTo({
+                  left: e.currentTarget.offsetLeft - 40,
+                  behavior: calmNow() ? "auto" : "smooth",
+                });
+              setCategory(label === "All" ? "" : label);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <ul
+        className={`rail flex gap-[26px]${category ? " filtered" : ""}`}
+        id="rail"
+        ref={rail}
+        tabIndex={0}
+        aria-label="Featured creators"
+        onScroll={updateArrows}
+        onKeyDown={(e) => {
+          if (e.target === rail.current && /^Arrow(Left|Right)$/.test(e.key)) {
+            e.preventDefault();
+            step(e.key === "ArrowRight" ? 1 : -1);
+          }
+        }}
+      >
+        {list.map((c, i) => (
+          <li key={`${category}:${c.key}`} className="pop" style={{ "--i": i }}>
+            <article className="card vid">
+              <div className="pic relative overflow-hidden rounded-[26px]">
+                <img
+                  src={c.photo}
+                  alt={`${c.category} creator${c.placeholder ? ", placeholder artwork" : ""}`}
+                  loading="lazy"
+                  width="720"
+                  height="900"
+                />
+                <VideoPreview src={c.video} />
+                {c.placeholder && (
+                  <span className="tag absolute left-[12px] top-[12px] rounded-[99px]">
+                    Placeholder
+                  </span>
+                )}
+                <a
+                  className="view absolute flex items-center justify-center left-[14px] right-[14px] bottom-[14px] min-h-[48px] gap-[8px] rounded-[99px]"
+                  // href={c.profile}
+                  aria-label={`View profile, ${c.category} creator`}
+                >
+                  View profile <Icon name="arrow-up-right" />
+                </a>
+              </div>
+              <div className="meta flex justify-between items-start gap-[10px] mt-[20px]">
+                <div>
+                  <b>{c.name}</b>
+                  {c.category}
+                </div>
+                <span className="plat">
+                  <Icon name={platformIcon[c.platform] || "play"} />
+                  {c.platform}
+                </span>
+              </div>
+            </article>
+          </li>
+        ))}
+        <li
+          key={`join:${category}`}
+          className="pop j"
+          style={{ "--i": list.length }}
+        >
+          <div className="joincard flex flex-col justify-between items-start rounded-[26px] gap-[20px]">
+            <Spark />
+            <b>
+              {category
+                ? `Create ${category === "UGC" ? category : category.toLowerCase()} content? This spot could be yours.`
+                : "Make content? This spot could be yours."}
+            </b>
+            <a
+              className="btn sm inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"
+              href={IGNITE.join}
+            >
+              Join as a creator <Icon name="arrow-up-right" />
+            </a>
+          </div>
+        </li>
+      </ul>
+    
+    </section>
+  );
 }
 function PartnerLogos() {
-  return <ul id="logos">{IGNITE.partners.map(p => <li key={p.src}><img className="logo-real block w-full object-contain" src={p.src} alt={p.name} loading="lazy"/></li>)}</ul>;
+  return (
+    <ul id="logos">
+      {IGNITE.partners.map((p) => (
+        <li key={p.src}>
+          <img
+            className="logo-real block w-full object-contain"
+            src={p.src}
+            alt={p.name}
+            loading="lazy"
+          />
+        </li>
+      ))}
+    </ul>
+  );
 }
 function FilmItems() {
-  return IGNITE.films.map((f, i) => <li key={f.key} className="vid rv" style={{"--i": i, "--r": i % 2 ? "3deg" : "-3deg"}}>
-    <button type="button" className="film relative block w-full overflow-hidden rounded-[26px]" data-i={i} aria-label={`Play ${f.title}, placeholder film`}><img src={f.poster} alt="" loading="lazy"/><VideoPreview src={f.video}/><span className="tag absolute left-[12px] top-[12px] rounded-[99px]">Placeholder</span><span className="pbtn absolute grid place-items-center left-[14px] bottom-[14px] w-[50px] h-[50px]"><Icon name="play"/></span></button><p>{f.title}</p>
-  </li>);
+  return IGNITE.films.map((f, i) => (
+    <li
+      key={f.key}
+      className="vid rv"
+      style={{ "--i": i, "--r": i % 2 ? "3deg" : "-3deg" }}
+    >
+      <button
+        type="button"
+        className="film relative block w-full overflow-hidden rounded-[26px]"
+        data-i={i}
+        aria-label={`Play ${f.title}, placeholder film`}
+      >
+        <img src={f.poster} alt="" loading="lazy" />
+        <VideoPreview src={f.video} />
+        <span className="tag absolute left-[12px] top-[12px] rounded-[99px]">
+          Placeholder
+        </span>
+        <span className="pbtn absolute grid place-items-center left-[14px] bottom-[14px] w-[50px] h-[50px]">
+          <Icon name="play" />
+        </span>
+      </button>
+      <p>{f.title}</p>
+    </li>
+  ));
 }
 
 function useLandingMotion() {
   useEffect(() => {
-    const $ = (s,r=document) => r.querySelector(s), $$ = (s,r=document) => [...r.querySelectorAll(s)];
+    const $ = (s, r = document) => r.querySelector(s),
+      $$ = (s, r = document) => [...r.querySelectorAll(s)];
     const root = document.documentElement;
     const rm = matchMedia("(prefers-reduced-motion: reduce)");
     const hoverable = matchMedia("(hover: hover)").matches;
-    const calm = calmNow, stop = stopVideo;
-    const controller = new AbortController(), observers = [], stopDemos = [];
-    const listen = (target, type, callback, options = {}) => target.addEventListener(type, callback, {...options, signal: controller.signal});
-    const makeObserver = (callback, options) => {const o = new IntersectionObserver(callback, options); observers.push(o); return o;};
+    const calm = calmNow,
+      stop = stopVideo;
+    const controller = new AbortController(),
+      observers = [],
+      stopDemos = [];
+    const listen = (target, type, callback, options = {}) =>
+      target.addEventListener(type, callback, {
+        ...options,
+        signal: controller.signal,
+      });
+    const makeObserver = (callback, options) => {
+      const o = new IntersectionObserver(callback, options);
+      observers.push(o);
+      return o;
+    };
     root.classList.add("js");
-  const dlg = $("#viewer"), dv = $("video", dlg);
-  listen($("#films"), "click", e => {
-    const b = e.target.closest(".film"); if (!b) return; const f = IGNITE.films[b.dataset.i];
-    dv.src = f.video; dv.poster = f.poster; $("#viewerT").textContent = f.title; dlg.showModal(); dv.play().catch(() => {});
-  });
-  listen($(".round", dlg), "click", () => dlg.close());
-  listen(dlg, "click", e => { if (e.target === dlg) dlg.close(); });
-  listen(dlg, "close", () => { dv.pause(); dv.removeAttribute("src"); dv.load(); });
-
-  const stopFilms = watchVideos($("#films"));
-  /* hero clips play only while on screen */
-  const heroV = $$(".vcard video");
-  let heroOn = false;
-  const heroPlay = () => heroV.forEach(v => { if (heroOn && !calm()) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); });
-  makeObserver(e => { heroOn = e[0].isIntersecting; heroPlay(); }).observe($("#collage"));
-
-  /* ---------- reveals ---------- */
-  $$(".hero-copy,.hero-art,.people-head,.films-head,.cr-art").forEach(e => e.classList.add("see"));
-  $$(".stage,.joincard,.brands li,.cr-art,.oppo").forEach(e => e.classList.contains("stage") && e.classList.add("rv"));
-  $$(".step-row li").forEach((e, i) => { e.classList.add("rv"); e.style.setProperty("--i", i * 1.6); e.style.setProperty("--r", (i - 1) * 2.5 + "deg"); });
-  $$(".cut").forEach((e, i) => { e.classList.add("see"); });
-  const seeIO = makeObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); o.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: .12 });
-  $$(".see,.rv").forEach(e => seeIO.observe(e));
-
-  /* ---------- cursor-responsive collage ---------- */
-  const col = $("#collage"), layers = $$(".lay", col); let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-  const tick = () => {
-    x += (tx - x) * .08; y += (ty - y) * .08; col.style.setProperty("--mx", x.toFixed(4)); col.style.setProperty("--my", y.toFixed(4));
-    raf = Math.abs(tx - x) + Math.abs(ty - y) > .002 ? requestAnimationFrame(tick) : 0;
-  };
-  if (hoverable) {
-    listen($(".hero"), "pointermove", e => {
-      if (calm()) return; const r = col.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / r.width)); ty = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / r.height));
-      if (!raf) raf = requestAnimationFrame(tick);
+    const dlg = $("#viewer"),
+      dv = $("video", dlg);
+    listen($("#films"), "click", (e) => {
+      const b = e.target.closest(".film");
+      if (!b) return;
+      const f = IGNITE.films[b.dataset.i];
+      dv.src = f.video;
+      dv.poster = f.poster;
+      $("#viewerT").textContent = f.title;
+      dlg.showModal();
+      dv.play().catch(() => {});
     });
-    listen($(".hero"), "pointerleave", () => { tx = ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
-  }
+    listen($(".round", dlg), "click", () => dlg.close());
+    listen(dlg, "click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    listen(dlg, "close", () => {
+      dv.pause();
+      dv.removeAttribute("src");
+      dv.load();
+    });
 
-  /* ---------- the Ignite spark travels each dotted path as you scroll ---------- */
-  const trails = $$(".trail").map(t => ({ t, p: $("path", t), u: $(".trail-spark", t) }));
-  trails.forEach(o => { o.len = o.p.getTotalLength(); });
-  let queued = 0;
-  function moveSparks() {
-    queued = 0; const vh = innerHeight;
-    for (const o of trails) {
-      const r = o.t.getBoundingClientRect(); if (!r.height || r.bottom < -80 || r.top > vh + 80) continue;
-      const k = calm() ? .5 : Math.max(0, Math.min(1, (vh * .92 - r.top) / (vh * .62)));
-      const q = o.p.getPointAtLength(o.len * k);
-      o.u.setAttribute("transform", `translate(${q.x - 22} ${q.y - 22}) rotate(${calm() ? 0 : k * 270} 22 22)`);
+    const stopFilms = watchVideos($("#films"));
+    /* hero clips play only while on screen */
+    const heroV = $$(".vcard video");
+    let heroOn = false;
+    const heroPlay = () =>
+      heroV.forEach((v) => {
+        if (heroOn && !calm()) {
+          if (!v.src) v.src = v.dataset.src;
+          v.play().catch(() => {});
+        } else v.pause();
+      });
+    makeObserver((e) => {
+      heroOn = e[0].isIntersecting;
+      heroPlay();
+    }).observe($("#collage"));
+
+    /* ---------- reveals ---------- */
+    $$(".hero-copy,.hero-art,.people-head,.films-head,.cr-art").forEach((e) =>
+      e.classList.add("see"),
+    );
+    $$(".stage,.joincard,.brands li,.cr-art,.oppo").forEach(
+      (e) => e.classList.contains("stage") && e.classList.add("rv"),
+    );
+    $$(".step-row li").forEach((e, i) => {
+      e.classList.add("rv");
+      e.style.setProperty("--i", i * 1.6);
+      e.style.setProperty("--r", (i - 1) * 2.5 + "deg");
+    });
+    $$(".cut").forEach((e, i) => {
+      e.classList.add("see");
+    });
+    const seeIO = makeObserver(
+      (es, o) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            o.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    $$(".see,.rv").forEach((e) => seeIO.observe(e));
+
+    /* ---------- cursor-responsive collage ---------- */
+    const col = $("#collage"),
+      layers = $$(".lay", col);
+    let tx = 0,
+      ty = 0,
+      x = 0,
+      y = 0,
+      raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      col.style.setProperty("--mx", x.toFixed(4));
+      col.style.setProperty("--my", y.toFixed(4));
+      raf =
+        Math.abs(tx - x) + Math.abs(ty - y) > 0.002
+          ? requestAnimationFrame(tick)
+          : 0;
+    };
+    if (hoverable) {
+      listen($(".hero"), "pointermove", (e) => {
+        if (calm()) return;
+        const r = col.getBoundingClientRect();
+        tx = Math.max(
+          -1,
+          Math.min(1, (e.clientX - r.left - r.width / 2) / r.width),
+        );
+        ty = Math.max(
+          -1,
+          Math.min(1, (e.clientY - r.top - r.height / 2) / r.height),
+        );
+        if (!raf) raf = requestAnimationFrame(tick);
+      });
+      listen($(".hero"), "pointerleave", () => {
+        tx = ty = 0;
+        if (!raf) raf = requestAnimationFrame(tick);
+      });
     }
-  }
-  const queue = () => { if (!queued) queued = requestAnimationFrame(moveSparks); };
-  listen(window, "scroll", queue, { passive: true }); listen(window, "resize", queue); moveSparks();
 
-  /* ---------- platform previews ---------- */
-  const scripts = {
-    discover: [["type"], ["move", ".c-filter"], ["press", ".c-filter"], ["on", ".c-filter"], ["f", "f1"], ["wait", 700], ["move", ".short"], ["press", ".short"], ["f", "f2"], ["away", 74, 74]],
-    campaign: [["type"], ["move", ".c-ugc"], ["press", ".c-ugc"], ["on", ".c-ugc"], ["f", "f1"], ["wait", 400], ["move", ".c-publish"], ["press", ".c-publish"], ["f", "f2"], ["text", ".c-publish", "Published"], ["text", ".state", "Live"], ["wait", 800], ["f", "f3"], ["away", 20, 76]],
-    chat: [["wait", 500], ["move", ".c-accept"], ["press", ".c-accept"], ["f", "f1"], ["text", ".c-accept u", "Accepted"], ["wait", 500], ["f", "f2"], ["away", 62, 78], ["wait", 900], ["f", "f3"], ["wait", 700], ["f", "f4"]]
-  };
-  $$(".stage").forEach(stage => {
-    const steps = scripts[stage.dataset.demo], typed = $(".typed", stage), cur = $(".cursor", stage), full = typed?.dataset.type;
-    const orig = new Map(); steps.filter(s => s[0] === "text").forEach(s => orig.set(s[1], $(s[1], stage).textContent));
-    let token = 0, visible = false;
-    const pos = (px, py) => { cur.style.setProperty("--cx", px + "px"); cur.style.setProperty("--cy", py + "px"); };
-    const reset = () => {
-      stage.classList.remove("f1", "f2", "f3", "f4"); $$(".on", stage).forEach(e => e.classList.remove("on"));
-      orig.forEach((t, s) => { $(s, stage).textContent = t; }); if (typed) typed.textContent = "";
-      pos(stage.clientWidth * .5, stage.clientHeight * .86);
-    };
-    const finish = () => { reset(); if (typed) typed.textContent = full; steps.forEach(s => apply(s)); };
-    const apply = s => {
-      const el = s[1] && s[0] !== "f" && typeof s[1] === "string" ? $(s[1], stage) : null;
-      if (s[0] === "on") el.classList.add("on"); if (s[0] === "f") stage.classList.add(s[1]); if (s[0] === "text") el.textContent = s[2];
-      if (s[0] === "move") { const a = stage.getBoundingClientRect(), b = el.getBoundingClientRect(); pos(b.left - a.left + b.width * .6, b.top - a.top + b.height * .55); }
-      if (s[0] === "away") pos(stage.clientWidth * s[1] / 100, stage.clientHeight * s[2] / 100);
-    };
-    const wait = ms => new Promise(r => setTimeout(r, ms));
-    async function loop() {
-      const me = ++token, ok = () => me === token && visible && !calm();
-      while (ok()) {
-        reset(); await wait(700);
-        for (const s of steps) {
-          if (!ok()) return;
-          if (s[0] === "type") { for (let i = 1; i <= full.length; i++) { if (!ok()) return; typed.textContent = full.slice(0, i); await wait(42); } await wait(350); }
-          else if (s[0] === "wait") await wait(s[1]);
-          else if (s[0] === "press") { const e = $(s[1], stage); e.classList.add("press"); cur.style.scale = ".84"; await wait(160); e.classList.remove("press"); cur.style.scale = ""; }
-          else { apply(s); if (s[0] === "move") await wait(950); }
-        }
-        await wait(3600);
+    /* ---------- the Ignite spark travels each dotted path as you scroll ---------- */
+    const trails = $$(".trail").map((t) => ({
+      t,
+      p: $("path", t),
+      u: $(".trail-spark", t),
+    }));
+    trails.forEach((o) => {
+      o.len = o.p.getTotalLength();
+    });
+    let queued = 0;
+    function moveSparks() {
+      queued = 0;
+      const vh = innerHeight;
+      for (const o of trails) {
+        const r = o.t.getBoundingClientRect();
+        if (!r.height || r.bottom < -80 || r.top > vh + 80) continue;
+        const k = calm()
+          ? 0.5
+          : Math.max(0, Math.min(1, (vh * 0.92 - r.top) / (vh * 0.62)));
+        const q = o.p.getPointAtLength(o.len * k);
+        o.u.setAttribute(
+          "transform",
+          `translate(${q.x - 22} ${q.y - 22}) rotate(${calm() ? 0 : k * 270} 22 22)`,
+        );
       }
     }
-    const go = () => { token++; if (calm()) finish(); else if (visible) loop(); };
-    makeObserver(e => { visible = e[0].isIntersecting; if (visible) go(); else token++; }, { threshold: .35 }).observe(stage);
-    finish(); listen(document, "calmchange", go); stopDemos.push(() => { token++; visible = false; });
-  });
+    const queue = () => {
+      if (!queued) queued = requestAnimationFrame(moveSparks);
+    };
+    listen(window, "scroll", queue, { passive: true });
+    listen(window, "resize", queue);
+    moveSparks();
 
-  /* ---------- header menu + pause control ---------- */
-  const mb = $(".menu-btn"), nav = $("#nav");
-  const menu = o => { nav.classList.toggle("open", o); mb.setAttribute("aria-expanded", o); mb.setAttribute("aria-label", o ? "Close menu" : "Open menu"); $("use", mb).setAttribute("href", o ? "#i-x" : "#i-menu"); };
-  listen(mb, "click", () => menu(!nav.classList.contains("open")));
-  listen(nav, "click", e => e.target.closest("a") && menu(false));
-  listen(window, "keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { menu(false); mb.focus(); } });
-  const calmBtn = $("#calm");
-  const announce = () => { document.dispatchEvent(new Event("calmchange")); heroPlay(); $$(".live").forEach(stop); queue(); };
-  listen(calmBtn, "click", () => { const on = root.classList.toggle("calm"); calmBtn.setAttribute("aria-pressed", on); calmBtn.textContent = on ? "Play animations" : "Pause animations"; announce(); });
-  listen(rm, "change", announce);
+    /* ---------- platform previews ---------- */
+    const scripts = {
+      discover: [
+        ["type"],
+        ["move", ".c-filter"],
+        ["press", ".c-filter"],
+        ["on", ".c-filter"],
+        ["f", "f1"],
+        ["wait", 700],
+        ["move", ".short"],
+        ["press", ".short"],
+        ["f", "f2"],
+        ["away", 74, 74],
+      ],
+      campaign: [
+        ["type"],
+        ["move", ".c-ugc"],
+        ["press", ".c-ugc"],
+        ["on", ".c-ugc"],
+        ["f", "f1"],
+        ["wait", 400],
+        ["move", ".c-publish"],
+        ["press", ".c-publish"],
+        ["f", "f2"],
+        ["text", ".c-publish", "Published"],
+        ["text", ".state", "Live"],
+        ["wait", 800],
+        ["f", "f3"],
+        ["away", 20, 76],
+      ],
+      chat: [
+        ["wait", 500],
+        ["move", ".c-accept"],
+        ["press", ".c-accept"],
+        ["f", "f1"],
+        ["text", ".c-accept u", "Accepted"],
+        ["wait", 500],
+        ["f", "f2"],
+        ["away", 62, 78],
+        ["wait", 900],
+        ["f", "f3"],
+        ["wait", 700],
+        ["f", "f4"],
+      ],
+    };
+    $$(".stage").forEach((stage) => {
+      const steps = scripts[stage.dataset.demo],
+        typed = $(".typed", stage),
+        cur = $(".cursor", stage),
+        full = typed?.dataset.type;
+      const orig = new Map();
+      steps
+        .filter((s) => s[0] === "text")
+        .forEach((s) => orig.set(s[1], $(s[1], stage).textContent));
+      let token = 0,
+        visible = false;
+      const pos = (px, py) => {
+        cur.style.setProperty("--cx", px + "px");
+        cur.style.setProperty("--cy", py + "px");
+      };
+      const reset = () => {
+        stage.classList.remove("f1", "f2", "f3", "f4");
+        $$(".on", stage).forEach((e) => e.classList.remove("on"));
+        orig.forEach((t, s) => {
+          $(s, stage).textContent = t;
+        });
+        if (typed) typed.textContent = "";
+        pos(stage.clientWidth * 0.5, stage.clientHeight * 0.86);
+      };
+      const finish = () => {
+        reset();
+        if (typed) typed.textContent = full;
+        steps.forEach((s) => apply(s));
+      };
+      const apply = (s) => {
+        const el =
+          s[1] && s[0] !== "f" && typeof s[1] === "string"
+            ? $(s[1], stage)
+            : null;
+        if (s[0] === "on") el.classList.add("on");
+        if (s[0] === "f") stage.classList.add(s[1]);
+        if (s[0] === "text") el.textContent = s[2];
+        if (s[0] === "move") {
+          const a = stage.getBoundingClientRect(),
+            b = el.getBoundingClientRect();
+          pos(b.left - a.left + b.width * 0.6, b.top - a.top + b.height * 0.55);
+        }
+        if (s[0] === "away")
+          pos(
+            (stage.clientWidth * s[1]) / 100,
+            (stage.clientHeight * s[2]) / 100,
+          );
+      };
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      async function loop() {
+        const me = ++token,
+          ok = () => me === token && visible && !calm();
+        while (ok()) {
+          reset();
+          await wait(700);
+          for (const s of steps) {
+            if (!ok()) return;
+            if (s[0] === "type") {
+              for (let i = 1; i <= full.length; i++) {
+                if (!ok()) return;
+                typed.textContent = full.slice(0, i);
+                await wait(42);
+              }
+              await wait(350);
+            } else if (s[0] === "wait") await wait(s[1]);
+            else if (s[0] === "press") {
+              const e = $(s[1], stage);
+              e.classList.add("press");
+              cur.style.scale = ".84";
+              await wait(160);
+              e.classList.remove("press");
+              cur.style.scale = "";
+            } else {
+              apply(s);
+              if (s[0] === "move") await wait(950);
+            }
+          }
+          await wait(3600);
+        }
+      }
+      const go = () => {
+        token++;
+        if (calm()) finish();
+        else if (visible) loop();
+      };
+      makeObserver(
+        (e) => {
+          visible = e[0].isIntersecting;
+          if (visible) go();
+          else token++;
+        },
+        { threshold: 0.35 },
+      ).observe(stage);
+      finish();
+      listen(document, "calmchange", go);
+      stopDemos.push(() => {
+        token++;
+        visible = false;
+      });
+    });
+
+    /* ---------- header menu + pause control ---------- */
+    const mb = $(".menu-btn"),
+      nav = $("#nav");
+    const menu = (o) => {
+      nav.classList.toggle("open", o);
+      mb.setAttribute("aria-expanded", o);
+      mb.setAttribute("aria-label", o ? "Close menu" : "Open menu");
+      $("use", mb).setAttribute("href", o ? "#i-x" : "#i-menu");
+    };
+    listen(mb, "click", () => menu(!nav.classList.contains("open")));
+    listen(nav, "click", (e) => e.target.closest("a") && menu(false));
+    listen(window, "keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("open")) {
+        menu(false);
+        mb.focus();
+      }
+    });
+    const calmBtn = $("#calm");
+    const announce = () => {
+      document.dispatchEvent(new Event("calmchange"));
+      heroPlay();
+      $$(".live").forEach(stop);
+      queue();
+    };
+
+    listen(rm, "change", announce);
 
     return () => {
-      controller.abort(); observers.forEach(o => o.disconnect()); stopDemos.forEach(stop => stop()); stopFilms();
-      cancelAnimationFrame(raf); cancelAnimationFrame(queued);
-      heroV.forEach(v => v.pause()); root.classList.remove("js", "calm");
+      controller.abort();
+      observers.forEach((o) => o.disconnect());
+      stopDemos.forEach((stop) => stop());
+      stopFilms();
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(queued);
+      heroV.forEach((v) => v.pause());
+      root.classList.remove("js", "calm");
     };
   }, []);
 }
@@ -650,302 +1129,1244 @@ export function Landing() {
     <>
       <style id="ignite-landing-styles">{LANDING_STYLES}</style>
 
-<svg width={"0"} height={"0"} style={{"position": "absolute"}} aria-hidden={"true"}>
-<symbol id={"spark"} viewBox={"0 0 100 100"}><path className={"sp-o"} d={"M50.0 3.0 L55.9 35.7 L69.1 30.9 L64.3 44.1 L97.0 50.0 L64.3 55.9 L69.1 69.1 L55.9 64.3 L50.0 97.0 L44.1 64.3 L30.9 69.1 L35.7 55.9 L3.0 50.0 L35.7 44.1 L30.9 30.9 L44.1 35.7Z"} /><path className={"sp-i"} d={"M50 31l4.5 14.5L69 50l-14.500 4.500L50 69l-4.500-14.500L31 50l14.500-4.500z"} /></symbol>
-<symbol id={"cursor"} viewBox={"0 0 28 32"}><path d={"M4 2.500l20.500 13.200-9.400 2.100-4.600 9.200z"} fill={"#1F3FD0"} stroke={"#FFFCF3"} strokeWidth={"2.600"} strokeLinejoin={"round"} /></symbol>
-<symbol id={"i-arrow-up-right"} viewBox={"0 0 24 24"}><path d={"M7 7h10v10"} /> <path d={"M7 17 17 7"} /></symbol>
-<symbol id={"i-users"} viewBox={"0 0 24 24"}><path d={"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"} /> <circle cx={"9"} cy={"7"} r={"4"} /> <path d={"M22 21v-2a4 4 0 0 0-3-3.87"} /> <path d={"M16 3.13a4 4 0 0 1 0 7.75"} /></symbol>
-<symbol id={"i-target"} viewBox={"0 0 24 24"}><circle cx={"12"} cy={"12"} r={"10"} /> <circle cx={"12"} cy={"12"} r={"6"} /> <circle cx={"12"} cy={"12"} r={"2"} /></symbol>
-<symbol id={"i-handshake"} viewBox={"0 0 24 24"}><path d={"m11 17 2 2a1 1 0 1 0 3-3"} /> <path d={"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"} /> <path d={"m21 3 1 11h-2"} /> <path d={"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"} /> <path d={"M3 4h8"} /></symbol>
-<symbol id={"i-search"} viewBox={"0 0 24 24"}><circle cx={"11"} cy={"11"} r={"8"} /> <path d={"m21 21-4.3-4.3"} /></symbol>
-<symbol id={"i-heart"} viewBox={"0 0 24 24"}><path d={"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"} /></symbol>
-<symbol id={"i-message-circle"} viewBox={"0 0 24 24"}><path d={"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"} /></symbol>
-<symbol id={"i-camera"} viewBox={"0 0 24 24"}><path d={"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"} /> <circle cx={"12"} cy={"13"} r={"3"} /></symbol>
-<symbol id={"i-play"} viewBox={"0 0 24 24"}><polygon points={"6 3 20 12 6 21 6 3"} /></symbol>
-<symbol id={"i-mail"} viewBox={"0 0 24 24"}><rect width={"20"} height={"16"} x={"2"} y={"4"} rx={"2"} /> <path d={"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"} /></symbol>
-<symbol id={"i-map-pin"} viewBox={"0 0 24 24"}><path d={"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"} /> <circle cx={"12"} cy={"10"} r={"3"} /></symbol>
-<symbol id={"i-instagram"} viewBox={"0 0 24 24"}><rect width={"20"} height={"20"} x={"2"} y={"2"} rx={"5"} ry={"5"} /> <path d={"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"} /> <line x1={"17.5"} x2={"17.51"} y1={"6.5"} y2={"6.5"} /></symbol>
-<symbol id={"i-facebook"} viewBox={"0 0 24 24"}><path d={"M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"} /></symbol>
-<symbol id={"i-linkedin"} viewBox={"0 0 24 24"}><path d={"M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"} /> <rect width={"4"} height={"12"} x={"2"} y={"9"} /> <circle cx={"4"} cy={"4"} r={"2"} /></symbol>
-<symbol id={"i-youtube"} viewBox={"0 0 24 24"}><path d={"M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"} /> <path d={"m10 15 5-3-5-3z"} /></symbol>
-<symbol id={"i-music-2"} viewBox={"0 0 24 24"}><circle cx={"8"} cy={"18"} r={"4"} /> <path d={"M12 18V2l7 4"} /></symbol>
-<symbol id={"i-check"} viewBox={"0 0 24 24"}><path d={"M20 6 9 17l-5-5"} /></symbol>
-<symbol id={"i-plus"} viewBox={"0 0 24 24"}><path d={"M5 12h14"} /> <path d={"M12 5v14"} /></symbol>
-<symbol id={"i-chevron-left"} viewBox={"0 0 24 24"}><path d={"m15 18-6-6 6-6"} /></symbol>
-<symbol id={"i-chevron-right"} viewBox={"0 0 24 24"}><path d={"m9 18 6-6-6-6"} /></symbol>
-<symbol id={"i-menu"} viewBox={"0 0 24 24"}><line x1={"4"} x2={"20"} y1={"12"} y2={"12"} /> <line x1={"4"} x2={"20"} y1={"6"} y2={"6"} /> <line x1={"4"} x2={"20"} y1={"18"} y2={"18"} /></symbol>
-<symbol id={"i-x"} viewBox={"0 0 24 24"}><path d={"M18 6 6 18"} /> <path d={"m6 6 12 12"} /></symbol>
-<symbol id={"i-calendar"} viewBox={"0 0 24 24"}><path d={"M8 2v4"} /> <path d={"M16 2v4"} /> <rect width={"18"} height={"18"} x={"3"} y={"4"} rx={"2"} /> <path d={"M3 10h18"} /></symbol>
-<symbol id={"i-send"} viewBox={"0 0 24 24"}><path d={"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"} /> <path d={"m21.854 2.147-10.94 10.939"} /></symbol>
-<symbol id={"i-sliders-horizontal"} viewBox={"0 0 24 24"}><line x1={"21"} x2={"14"} y1={"4"} y2={"4"} /> <line x1={"10"} x2={"3"} y1={"4"} y2={"4"} /> <line x1={"21"} x2={"12"} y1={"12"} y2={"12"} /> <line x1={"8"} x2={"3"} y1={"12"} y2={"12"} /> <line x1={"21"} x2={"16"} y1={"20"} y2={"20"} /> <line x1={"12"} x2={"3"} y1={"20"} y2={"20"} /> <line x1={"14"} x2={"14"} y1={"2"} y2={"6"} /> <line x1={"8"} x2={"8"} y1={"10"} y2={"14"} /> <line x1={"16"} x2={"16"} y1={"18"} y2={"22"} /></symbol>
-<symbol id={"i-bell"} viewBox={"0 0 24 24"}><path d={"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"} /> <path d={"M10.3 21a1.94 1.94 0 0 0 3.4 0"} /></symbol>
-</svg>
-<a className={"skip absolute left-[12px] top-[-60px] z-[99] rounded-[12px]"} href={"#main"}>Skip to content</a>
+      <svg
+        width={"0"}
+        height={"0"}
+        style={{ position: "absolute" }}
+        aria-hidden={"true"}
+      >
+        <symbol id={"spark"} viewBox={"0 0 100 100"}>
+          <path
+            className={"sp-o"}
+            d={
+              "M50.0 3.0 L55.9 35.7 L69.1 30.9 L64.3 44.1 L97.0 50.0 L64.3 55.9 L69.1 69.1 L55.9 64.3 L50.0 97.0 L44.1 64.3 L30.9 69.1 L35.7 55.9 L3.0 50.0 L35.7 44.1 L30.9 30.9 L44.1 35.7Z"
+            }
+          />
+          <path
+            className={"sp-i"}
+            d={
+              "M50 31l4.5 14.5L69 50l-14.500 4.500L50 69l-4.500-14.500L31 50l14.500-4.500z"
+            }
+          />
+        </symbol>
+        <symbol id={"cursor"} viewBox={"0 0 28 32"}>
+          <path
+            d={"M4 2.500l20.500 13.200-9.400 2.100-4.600 9.200z"}
+            fill={"#1F3FD0"}
+            stroke={"#FFFCF3"}
+            strokeWidth={"2.600"}
+            strokeLinejoin={"round"}
+          />
+        </symbol>
+        <symbol id={"i-arrow-up-right"} viewBox={"0 0 24 24"}>
+          <path d={"M7 7h10v10"} /> <path d={"M7 17 17 7"} />
+        </symbol>
+        <symbol id={"i-users"} viewBox={"0 0 24 24"}>
+          <path d={"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"} />{" "}
+          <circle cx={"9"} cy={"7"} r={"4"} />{" "}
+          <path d={"M22 21v-2a4 4 0 0 0-3-3.87"} />{" "}
+          <path d={"M16 3.13a4 4 0 0 1 0 7.75"} />
+        </symbol>
+        <symbol id={"i-target"} viewBox={"0 0 24 24"}>
+          <circle cx={"12"} cy={"12"} r={"10"} />{" "}
+          <circle cx={"12"} cy={"12"} r={"6"} />{" "}
+          <circle cx={"12"} cy={"12"} r={"2"} />
+        </symbol>
+        <symbol id={"i-handshake"} viewBox={"0 0 24 24"}>
+          <path d={"m11 17 2 2a1 1 0 1 0 3-3"} />{" "}
+          <path
+            d={
+              "m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"
+            }
+          />{" "}
+          <path d={"m21 3 1 11h-2"} />{" "}
+          <path d={"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"} /> <path d={"M3 4h8"} />
+        </symbol>
+        <symbol id={"i-search"} viewBox={"0 0 24 24"}>
+          <circle cx={"11"} cy={"11"} r={"8"} /> <path d={"m21 21-4.3-4.3"} />
+        </symbol>
+        <symbol id={"i-heart"} viewBox={"0 0 24 24"}>
+          <path
+            d={
+              "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+            }
+          />
+        </symbol>
+        <symbol id={"i-message-circle"} viewBox={"0 0 24 24"}>
+          <path d={"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"} />
+        </symbol>
+        <symbol id={"i-camera"} viewBox={"0 0 24 24"}>
+          <path
+            d={
+              "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+            }
+          />{" "}
+          <circle cx={"12"} cy={"13"} r={"3"} />
+        </symbol>
+        <symbol id={"i-play"} viewBox={"0 0 24 24"}>
+          <polygon points={"6 3 20 12 6 21 6 3"} />
+        </symbol>
+        <symbol id={"i-mail"} viewBox={"0 0 24 24"}>
+          <rect width={"20"} height={"16"} x={"2"} y={"4"} rx={"2"} />{" "}
+          <path d={"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"} />
+        </symbol>
+        <symbol id={"i-map-pin"} viewBox={"0 0 24 24"}>
+          <path
+            d={
+              "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+            }
+          />{" "}
+          <circle cx={"12"} cy={"10"} r={"3"} />
+        </symbol>
+        <symbol id={"i-instagram"} viewBox={"0 0 24 24"}>
+          <rect width={"20"} height={"20"} x={"2"} y={"2"} rx={"5"} ry={"5"} />{" "}
+          <path d={"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"} />{" "}
+          <line x1={"17.5"} x2={"17.51"} y1={"6.5"} y2={"6.5"} />
+        </symbol>
+        <symbol id={"i-facebook"} viewBox={"0 0 24 24"}>
+          <path
+            d={
+              "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"
+            }
+          />
+        </symbol>
+        <symbol id={"i-linkedin"} viewBox={"0 0 24 24"}>
+          <path
+            d={
+              "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
+            }
+          />{" "}
+          <rect width={"4"} height={"12"} x={"2"} y={"9"} />{" "}
+          <circle cx={"4"} cy={"4"} r={"2"} />
+        </symbol>
+        <symbol id={"i-youtube"} viewBox={"0 0 24 24"}>
+          <path
+            d={
+              "M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"
+            }
+          />{" "}
+          <path d={"m10 15 5-3-5-3z"} />
+        </symbol>
+        <symbol id={"i-music-2"} viewBox={"0 0 24 24"}>
+          <circle cx={"8"} cy={"18"} r={"4"} /> <path d={"M12 18V2l7 4"} />
+        </symbol>
+        <symbol id={"i-check"} viewBox={"0 0 24 24"}>
+          <path d={"M20 6 9 17l-5-5"} />
+        </symbol>
+        <symbol id={"i-plus"} viewBox={"0 0 24 24"}>
+          <path d={"M5 12h14"} /> <path d={"M12 5v14"} />
+        </symbol>
+        <symbol id={"i-chevron-left"} viewBox={"0 0 24 24"}>
+          <path d={"m15 18-6-6 6-6"} />
+        </symbol>
+        <symbol id={"i-chevron-right"} viewBox={"0 0 24 24"}>
+          <path d={"m9 18 6-6-6-6"} />
+        </symbol>
+        <symbol id={"i-menu"} viewBox={"0 0 24 24"}>
+          <line x1={"4"} x2={"20"} y1={"12"} y2={"12"} />{" "}
+          <line x1={"4"} x2={"20"} y1={"6"} y2={"6"} />{" "}
+          <line x1={"4"} x2={"20"} y1={"18"} y2={"18"} />
+        </symbol>
+        <symbol id={"i-x"} viewBox={"0 0 24 24"}>
+          <path d={"M18 6 6 18"} /> <path d={"m6 6 12 12"} />
+        </symbol>
+        <symbol id={"i-calendar"} viewBox={"0 0 24 24"}>
+          <path d={"M8 2v4"} /> <path d={"M16 2v4"} />{" "}
+          <rect width={"18"} height={"18"} x={"3"} y={"4"} rx={"2"} />{" "}
+          <path d={"M3 10h18"} />
+        </symbol>
+        <symbol id={"i-send"} viewBox={"0 0 24 24"}>
+          <path
+            d={
+              "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
+            }
+          />{" "}
+          <path d={"m21.854 2.147-10.94 10.939"} />
+        </symbol>
+        <symbol id={"i-sliders-horizontal"} viewBox={"0 0 24 24"}>
+          <line x1={"21"} x2={"14"} y1={"4"} y2={"4"} />{" "}
+          <line x1={"10"} x2={"3"} y1={"4"} y2={"4"} />{" "}
+          <line x1={"21"} x2={"12"} y1={"12"} y2={"12"} />{" "}
+          <line x1={"8"} x2={"3"} y1={"12"} y2={"12"} />{" "}
+          <line x1={"21"} x2={"16"} y1={"20"} y2={"20"} />{" "}
+          <line x1={"12"} x2={"3"} y1={"20"} y2={"20"} />{" "}
+          <line x1={"14"} x2={"14"} y1={"2"} y2={"6"} />{" "}
+          <line x1={"8"} x2={"8"} y1={"10"} y2={"14"} />{" "}
+          <line x1={"16"} x2={"16"} y1={"18"} y2={"22"} />
+        </symbol>
+        <symbol id={"i-bell"} viewBox={"0 0 24 24"}>
+          <path d={"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"} />{" "}
+          <path d={"M10.3 21a1.94 1.94 0 0 0 3.4 0"} />
+        </symbol>
+      </svg>
+      <a
+        className={
+          "skip absolute left-[12px] top-[-60px] z-[99] rounded-[12px]"
+        }
+        href={"#main"}
+      >
+        Skip to content
+      </a>
 
-<header className={"site-head sticky top-[0] z-[40]"} id={"top"}>
-  <div className={"wrap head-row w-full grid items-center h-[72px] gap-[20px]"}>
-    <a className={"brand inline-flex items-center gap-[13px]"} href={"#top"} aria-label={"Ignite home"}><img src={"/assets/ignite-mark.png"} alt={""} width={"33"} height={"44"} /><span>ignite<i>.</i></span></a>
-    <nav className={"nav flex gap-[36px]"} id={"nav"} aria-label={"Main"}>
-      <a href={"#features"}>Platform</a>
-      <a href={"#how-it-works"}>How it works</a>
-      <a href={"#creators"}>For creators</a>
-      <a className={"nav-only hidden"} href={"/login"}>Sign in</a>
-    </nav>
-    <div className={"head-cta flex justify-end items-center gap-[12px]"}>
-      {/* <a className={"btn ghost sm hide-s inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/login"}>Sign in</a> */}
-      <a className={"btn sm inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register"}>Get started <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-      <button className={"menu-btn hidden place-items-center w-[44px] h-[44px]"} type={"button"} aria-label={"Open menu"} aria-expanded={"false"} aria-controls={"nav"}><svg className={"ic flex-none"}><use href={"#i-menu"} /></svg></button>
-    </div>
-  </div>
-</header>
-
-<main id={"main"}>
-
-{/* HERO */}
-<section className={"hero"}>
-  <div className={"wrap hero-grid w-full grid items-center"}>
-    <div className={"hero-copy"}>
-      <h1><span>Good people.</span> <span>Great content.</span> <span className={"ul relative"}>Real impact.<svg viewBox={"0 0 300 24"} preserveAspectRatio={"none"} aria-hidden={"true"}><path pathLength={"1"} d={"M4 15C52 5 98 6 146 12s96 7 150-4"} /></svg></span></h1>
-      <p className={"lede"}>The space where brands meet creators. Discover influencers, work with UGC talent and turn creative ideas into meaningful collaborations.</p>
-      <div className={"btns flex flex-wrap gap-[16px] mt-[28px]"}>
-        <a className={"btn inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=company"}>I'm a company <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-        <a className={"btn ghost inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=ugc_creator"}>I'm a creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-      </div>
-      <div className={"community flex items-center gap-[16px] mt-[28px]"}>
-        <div className={"faces flex"} aria-hidden={"true"}><img src={"/assets/avatar-beauty.webp"} alt={""} /><img src={"/assets/avatar-comedy.webp"} alt={""} /><img src={"/assets/avatar-travel.webp"} alt={""} /></div>
-        <p><b>Built for the creative community</b>Brands, influencers &amp; UGC creators</p>
-      </div>
-    </div>
-
-    <div className={"hero-art w-full max-w-[640px]"}>
-      <div className={"collage relative w-full"} id={"collage"} role={"img"} aria-label={"Collage of creators at work: a selfie in an arch, two vertical video clips, a collaboration request and a creator profile. Placeholder artwork."}>
-        <div className={"lay absolute"} style={{"--d": "-10"}}><span className={"dots pink-dots a absolute"}></span><span className={"dots blue-dots b absolute"}></span></div>
-        <div className={"arch absolute overflow-hidden"}></div>
-        <img className={"figure lay absolute"} style={{"--d": "9"}} src={"/assets/hero-creator.webp"} alt={""} width={"1000"} height={"1080"} fetchpriority={"high"} />
-        <div className={"lay vcard v1 absolute"} style={{"--d": "20"}}><div className={"float"} style={{"--t": "7s"}}><video muted loop playsInline preload={"none"} poster={"/assets/hero-food.webp"} data-src={"/assets/hero-food.mp4"}></video><span className={"vplay absolute grid place-items-center"}><svg className={"ic flex-none"}><use href={"#i-play"} /></svg></span></div></div>
-        <div className={"lay vcard v2 absolute"} style={{"--d": "26"}}><div className={"float"} style={{"--t": "8.5s", "--dl": "-3s"}}><video muted loop playsInline preload={"none"} poster={"/assets/hero-travel.webp"} data-src={"/assets/hero-travel.mp4"}></video><span className={"vplay absolute grid place-items-center"}><svg className={"ic flex-none"}><use href={"#i-play"} /></svg></span></div></div>
-        <div className={"lay note absolute"} style={{"--d": "32"}}><div className={"float note-in"} style={{"--t": "6.5s", "--dl": "-2s"}}><span className={"note-ic grid place-items-center flex-none"}><svg className={"ic flex-none"}><use href={"#i-handshake"} /></svg></span><span><b>New collaboration request</b>From a sample brand</span></div></div>
-        <div className={"lay prof absolute"} style={{"--d": "16"}}><div className={"float prof-in"} style={{"--t": "9s", "--dl": "-5s"}}><img src={"/assets/avatar-ugc.webp"} alt={""} /><span><b>Creator name</b>UGC, Kathmandu</span><svg className={"spark flex-none"}><use href={"#spark"} /></svg></div></div>
-        <div className={"lay burst absolute"} style={{"--d": "-18"}}><div className={"burst-in relative w-full h-full grid place-items-center"}><svg viewBox={"0 0 200 200"}><path className={"burst-shape"} d={"M197 100 L179 114 L191 133 L169 140 L174 162 L151 161 L148 184 L127 175 L117 196 L100 180 L83 196 L73 175 L52 184 L49 161 L26 162 L31 140 L9 133 L21 114 L3 100 L21 86 L9 67 L31 60 L26 38 L49 39 L51 16 L73 25 L83 4 L100 20 L117 4 L127 25 L148 16 L151 39 L174 38 L169 60 L191 67 L179 86Z"} /></svg><b>Let's<br />collaborate!</b></div></div>
-        <svg className={"hand h1 absolute"} viewBox={"0 0 120 90"} aria-hidden={"true"}><path pathLength={"1"} d={"M8 12C20 62 58 78 104 62"} /><path pathLength={"1"} d={"M84 48l22 13-16 20"} /></svg>
-        <svg className={"hand h2 absolute"} viewBox={"0 0 90 100"} aria-hidden={"true"}><path pathLength={"1"} d={"M76 92C84 48 58 18 14 20"} /><path pathLength={"1"} d={"M32 4L13 20l17 18"} /></svg>
-        <svg className={"spark s1 flex-none"}><use href={"#spark"} /></svg><svg className={"spark s2 flex-none"}><use href={"#spark"} /></svg><svg className={"spark s3 flex-none"}><use href={"#spark"} /></svg>
-        <span className={"doodle d1 absolute grid place-items-center"}><svg className={"ic flex-none"}><use href={"#i-camera"} /></svg></span><span className={"doodle d2 absolute grid place-items-center"}><svg className={"ic flex-none"}><use href={"#i-heart"} /></svg></span><span className={"doodle d3 absolute grid place-items-center"}><svg className={"ic flex-none"}><use href={"#i-message-circle"} /></svg></span>
-      </div>
-      <p className={"ph-note"}>Placeholder artwork, ready to swap for approved creator photography.</p>
-    </div>
-  </div>
-</section>
-
-{/* MARQUEE */}
-<div className={"marquee relative overflow-hidden z-[3] mb-[-26px]"} role={"img"} aria-label={"Create, connect, collaborate, inspire, grow"}><MarqueeContent /></div>
-
-{/* STRIP (existing) */}
-<section className={"strip"} aria-label={"What Ignite gives you"}>
-  <div className={"wrap strip-row w-full grid"}>
-    <div><h3>Creator discovery</h3><p>Find talent that fits your brand.</p></div>
-    <div><h3>Campaign workspace</h3><p>Manage collaborations in one place.</p></div>
-    <div><h3>Better connections</h3><p>Build relationships that last.</p></div>
-  </div>
-</section>
-
-{/* FEATURED CREATORS */}
-<CreatorGallery />
-
-{/* BRANDS */}
-<section className={"brands"} aria-labelledby={"brandsH"}>
-  <div className={"wrap brands-row w-full grid items-center"}>
-    <h2 id={"brandsH"}>Good company to&nbsp;be&nbsp;in.</h2>
-    <PartnerLogos />
-  </div>
-</section>
-
-{/* PLATFORM */}
-<section className={"sec features"} id={"features"}>
-  <div className={"wrap w-full"}>
-    <div className={"intro max-w-[820px]"}>
-      <p className={"pill yellow inline-flex items-center gap-[10px] rounded-[99px]"}>What you can do</p>
-      <h2>Everything starts with a connection.</h2>
-      <p className={"lede"}>From finding the right talent to managing the final collaboration, keep your creative workflow organised.</p>
-    </div>
-
-    <article className={"feat grid items-center"}>
-      <div className={"feat-copy"}>
-        <p className={"pill inline-flex items-center gap-[10px] rounded-[99px]"}>Creator discovery</p>
-        <h3>Find the right creators for your brand.</h3>
-        <p>Explore influencers and UGC creators across social platforms. Find people whose audience, content and style align with your brand.</p>
-        <a className={"link inline-flex items-center gap-[9px] min-h-[44px]"} href={"#how-it-works"}>Explore the platform <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-      </div>
-      <div className={"stage pinkish relative"} data-demo={"discover"} role={"img"} aria-label={"Preview of creator discovery: searching, filtering by category and shortlisting a creator. Sample data."}>
-        <div className={"stage-arch absolute overflow-hidden top-[0] bottom-[0]"}></div>
-        <div className={"win w-disc absolute"}>
-          <div className={"win-bar flex items-center rounded-[99px]"}><svg className={"ic flex-none"}><use href={"#i-search"} /></svg><span className={"typed whitespace-nowrap overflow-hidden"} data-type={"Travel creators in Kathmandu"}></span><i className={"caret w-[2px]"}></i></div>
-          <div className={"chips flex flex-wrap"}><span className={"chip c-filter rounded-[99px]"}>Travel</span><span className={"chip rounded-[99px]"}>Instagram</span><span className={"chip rounded-[99px]"}>Reels</span><span className={"chip icon rounded-[99px]"}><svg className={"ic flex-none"}><use href={"#i-sliders-horizontal"} /></svg></span></div>
-          <div className={"people-grid grid"}>
-            <div className={"pcard dimmable relative"}><img src={"/assets/avatar-food.webp"} alt={""} /><b>Food creator</b><span>Instagram</span></div>
-            <div className={"pcard hit relative"}><img src={"/assets/avatar-travel.webp"} alt={""} /><b>Travel creator</b><span>YouTube</span><em className={"short absolute grid place-items-center"}><svg className={"ic flex-none"}><use href={"#i-heart"} /></svg></em></div>
-            <div className={"pcard dimmable relative"}><img src={"/assets/avatar-beauty.webp"} alt={""} /><b>Beauty creator</b><span>TikTok</span></div>
+      <header className={"site-head sticky top-[0] z-[40]"} id={"top"}>
+        <div
+          className={
+            "wrap head-row w-full grid items-center h-[72px] gap-[20px]"
+          }
+        >
+          <a
+            className={"brand inline-flex items-center gap-[13px]"}
+            href={"#top"}
+            aria-label={"Ignite home"}
+          >
+            <img
+              src={"/assets/ignite-mark.png"}
+              alt={""}
+              width={"33"}
+              height={"44"}
+            />
+            <span>
+              ignite<i>.</i>
+            </span>
+          </a>
+          <nav className={"nav flex gap-[36px]"} id={"nav"} aria-label={"Main"}>
+            <a href={"#features"}>Platform</a>
+            <a href={"#how-it-works"}>How it works</a>
+            <a href={"#creators"}>For creators</a>
+            <a className={"nav-only hidden"} href={"/login"}>
+              Sign in
+            </a>
+          </nav>
+          <div className={"head-cta flex justify-end items-center gap-[12px]"}>
+            {/* <a className={"btn ghost sm hide-s inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/login"}>Sign in</a> */}
+            <a
+              className={
+                "btn sm inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"
+              }
+              href={"/register"}
+            >
+              Get started{" "}
+              <svg className={"ic flex-none"}>
+                <use href={"#i-arrow-up-right"} />
+              </svg>
+            </a>
+            <button
+              className={"menu-btn hidden place-items-center w-[44px] h-[44px]"}
+              type={"button"}
+              aria-label={"Open menu"}
+              aria-expanded={"false"}
+              aria-controls={"nav"}
+            >
+              <svg className={"ic flex-none"}>
+                <use href={"#i-menu"} />
+              </svg>
+            </button>
           </div>
         </div>
-        <div className={"over o-short absolute"}><img src={"/assets/avatar-travel.webp"} alt={""} /><span><b>Added to shortlist</b>Travel creator</span><i className={"tick grid place-items-center"}><svg className={"ic flex-none"}><use href={"#i-check"} /></svg></i></div>
-        <svg className={"cursor absolute left-[0] top-[0] z-[5]"}><use href={"#cursor"} /></svg>
-      </div>
-    </article>
+      </header>
 
-    <svg className={"trail w-full"} viewBox={"0 0 1200 150"} aria-hidden={"true"}><path d={"M905 8C905 92 760 74 600 74S295 60 295 142"} /><use href={"#spark"} className={"trail-spark"} width={"44"} height={"44"} /></svg>
+      <main id={"main"}>
+        {/* HERO */}
+        <section className={"hero"}>
+          <div className={"wrap hero-grid w-full grid items-center"}>
+            <div className={"hero-copy"}>
+              <h1>
+                <span>Good people.</span> <span>Great content.</span>{" "}
+                <span className={"ul relative"}>
+                  Real impact.
+                  <svg
+                    viewBox={"0 0 300 24"}
+                    preserveAspectRatio={"none"}
+                    aria-hidden={"true"}
+                  >
+                    <path
+                      pathLength={"1"}
+                      d={"M4 15C52 5 98 6 146 12s96 7 150-4"}
+                    />
+                  </svg>
+                </span>
+              </h1>
+              <p className={"lede"}>
+                The space where brands meet creators. Discover influencers, work
+                with UGC talent and turn creative ideas into meaningful
+                collaborations.
+              </p>
+              <div className={"btns flex flex-wrap gap-[16px] mt-[28px]"}>
+                <a
+                  className={
+                    "btn inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"
+                  }
+                  href={"/register?role=company"}
+                >
+                  I'm a company{" "}
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-arrow-up-right"} />
+                  </svg>
+                </a>
+                <a
+                  className={
+                    "btn ghost inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"
+                  }
+                  href={"/register?role=ugc_creator"}
+                >
+                  I'm a creator{" "}
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-arrow-up-right"} />
+                  </svg>
+                </a>
+              </div>
+              <div
+                className={"community flex items-center gap-[16px] mt-[28px]"}
+              >
+                <div className={"faces flex"} aria-hidden={"true"}>
+                  <img src={"/assets/avatar-beauty.webp"} alt={""} />
+                  <img src={"/assets/avatar-comedy.webp"} alt={""} />
+                  <img src={"/assets/avatar-travel.webp"} alt={""} />
+                </div>
+                <p>
+                  <b>Built for the creative community</b>Brands, influencers
+                  &amp; UGC creators
+                </p>
+              </div>
+            </div>
 
-    <article className={"feat flip grid items-center"}>
-      <div className={"feat-copy"}>
-        <p className={"pill inline-flex items-center gap-[10px] rounded-[99px]"}>Campaign management</p>
-        <h3>Turn creative ideas into campaigns.</h3>
-        <p>Create campaigns, receive applications, shortlist creators and manage collaborations without losing track of the details.</p>
-        <a className={"link inline-flex items-center gap-[9px] min-h-[44px]"} href={"#how-it-works"}>Explore the platform <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-      </div>
-      <div className={"stage yellowish relative"} data-demo={"campaign"} role={"img"} aria-label={"Preview of campaign creation: naming a campaign, choosing creator type and publishing it, then applications arriving. Sample data."}>
-        <div className={"stage-arch absolute overflow-hidden top-[0] bottom-[0]"}></div>
-        <div className={"win w-camp absolute"}>
-          <div className={"win-title flex items-center"}><b>New campaign</b><span className={"state whitespace-nowrap rounded-[99px]"}>Draft</span></div>
-          <p className={"fl"}>Campaign name</p>
-          <div className={"field flex items-center"}><span className={"typed whitespace-nowrap overflow-hidden"} data-type={"Festive season launch"}></span><i className={"caret w-[2px]"}></i></div>
-          <p className={"fl"}>Who are you looking for?</p>
-          <div className={"chips flex flex-wrap"}><span className={"chip rounded-[99px]"}>Influencer</span><span className={"chip c-ugc rounded-[99px]"}>UGC creator</span></div>
-          <p className={"fl"}>Deliverables</p>
-          <div className={"deliv flex"}><span><svg className={"ic flex-none"}><use href={"#i-play"} /></svg>Reel</span><span><svg className={"ic flex-none"}><use href={"#i-camera"} /></svg>Photo set</span><span className={"addd"}><svg className={"ic flex-none"}><use href={"#i-plus"} /></svg></span></div>
-          <div className={"mini-btn c-publish inline-flex justify-center items-center rounded-[99px] flex"}>Publish campaign</div>
-        </div>
-        <div className={"over o-apps absolute flex-col items-start bottom-[0]"}><b>New applications</b><div className={"stack flex"}><img src={"/assets/avatar-lifestyle.webp"} alt={""} /><img src={"/assets/avatar-tech.webp"} alt={""} /><img src={"/assets/avatar-fashion.webp"} alt={""} /></div><span className={"mini-link"}>Review</span></div>
-        <svg className={"cursor absolute left-[0] top-[0] z-[5]"}><use href={"#cursor"} /></svg>
-      </div>
-    </article>
-
-    <svg className={"trail w-full"} viewBox={"0 0 1200 150"} aria-hidden={"true"}><path d={"M295 8C295 92 440 74 600 74S905 60 905 142"} /><use href={"#spark"} className={"trail-spark"} width={"44"} height={"44"} /></svg>
-
-    <article className={"feat grid items-center"}>
-      <div className={"feat-copy"}>
-        <p className={"pill inline-flex items-center gap-[10px] rounded-[99px]"}>Communication</p>
-        <h3>Keep every conversation moving.</h3>
-        <p>Stay connected with brands and creators. Keep discussions, updates and collaboration details together in one workspace.</p>
-        <a className={"link inline-flex items-center gap-[9px] min-h-[44px]"} href={"#how-it-works"}>Explore the platform <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-      </div>
-      <div className={"stage bluish relative"} data-demo={"chat"} role={"img"} aria-label={"Preview of messaging: a creator accepts a collaboration request and the conversation continues in chat. Sample data."}>
-        <div className={"stage-arch absolute overflow-hidden top-[0] bottom-[0]"}></div>
-        <div className={"win w-chat absolute"}>
-          <div className={"win-title flex items-center"}><img src={"/assets/avatar-beauty.webp"} alt={""} /><b>Beauty creator</b><span className={"state whitespace-nowrap rounded-[99px]"}>Festive season launch</span></div>
-          <div className={"msgs flex flex-col"}>
-            <p className={"m me"}>Hi! We loved your last video. Would you like to join our campaign?</p>
-            <p className={"m them m2"}>Yes, I'm in. Can you share the brief?</p>
-            <p className={"m me m3"}>Sending it here now.</p>
-            <p className={"m them typing flex"}><i></i><i></i><i></i></p>
+            <div className={"hero-art w-full max-w-[640px]"}>
+              <div
+                className={"collage relative w-full"}
+                id={"collage"}
+                role={"img"}
+                aria-label={
+                  "Collage of creators at work: a selfie in an arch, two vertical video clips, a collaboration request and a creator profile. Placeholder artwork."
+                }
+              >
+                <div className={"lay absolute"} style={{ "--d": "-10" }}>
+                  <span className={"dots pink-dots a absolute"}></span>
+                  <span className={"dots blue-dots b absolute"}></span>
+                </div>
+                <div className={"arch absolute overflow-hidden"}></div>
+                <img
+                  className={"figure lay absolute"}
+                  style={{ "--d": "9" }}
+                  src={"/assets/hero-creator.webp"}
+                  alt={""}
+                  width={"1000"}
+                  height={"1080"}
+                  fetchpriority={"high"}
+                />
+                <div
+                  className={"lay vcard v1 absolute"}
+                  style={{ "--d": "20" }}
+                >
+                  <div className={"float"} style={{ "--t": "7s" }}>
+                    <video
+                      muted
+                      loop
+                      playsInline
+                      preload={"none"}
+                      poster={"/assets/hero-food.webp"}
+                      data-src={"/assets/hero-food.mp4"}
+                    ></video>
+                    <span className={"vplay absolute grid place-items-center"}>
+                      <svg className={"ic flex-none"}>
+                        <use href={"#i-play"} />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className={"lay vcard v2 absolute"}
+                  style={{ "--d": "26" }}
+                >
+                  <div
+                    className={"float"}
+                    style={{ "--t": "8.5s", "--dl": "-3s" }}
+                  >
+                    <video
+                      muted
+                      loop
+                      playsInline
+                      preload={"none"}
+                      poster={"/assets/hero-travel.webp"}
+                      data-src={"/assets/hero-travel.mp4"}
+                    ></video>
+                    <span className={"vplay absolute grid place-items-center"}>
+                      <svg className={"ic flex-none"}>
+                        <use href={"#i-play"} />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+                <div className={"lay note absolute"} style={{ "--d": "32" }}>
+                  <div
+                    className={"float note-in"}
+                    style={{ "--t": "6.5s", "--dl": "-2s" }}
+                  >
+                    <span
+                      className={"note-ic grid place-items-center flex-none"}
+                    >
+                      <svg className={"ic flex-none"}>
+                        <use href={"#i-handshake"} />
+                      </svg>
+                    </span>
+                    <span>
+                      <b>New collaboration request</b>From a sample brand
+                    </span>
+                  </div>
+                </div>
+                <div className={"lay prof absolute"} style={{ "--d": "16" }}>
+                  <div
+                    className={"float prof-in"}
+                    style={{ "--t": "9s", "--dl": "-5s" }}
+                  >
+                    <img src={"/assets/avatar-ugc.webp"} alt={""} />
+                    <span>
+                      <b>Creator name</b>UGC, Kathmandu
+                    </span>
+                    <svg className={"spark flex-none"}>
+                      <use href={"#spark"} />
+                    </svg>
+                  </div>
+                </div>
+                <div className={"lay burst absolute"} style={{ "--d": "-18" }}>
+                  <div
+                    className={
+                      "burst-in relative w-full h-full grid place-items-center"
+                    }
+                  >
+                    <svg viewBox={"0 0 200 200"}>
+                      <path
+                        className={"burst-shape"}
+                        d={
+                          "M197 100 L179 114 L191 133 L169 140 L174 162 L151 161 L148 184 L127 175 L117 196 L100 180 L83 196 L73 175 L52 184 L49 161 L26 162 L31 140 L9 133 L21 114 L3 100 L21 86 L9 67 L31 60 L26 38 L49 39 L51 16 L73 25 L83 4 L100 20 L117 4 L127 25 L148 16 L151 39 L174 38 L169 60 L191 67 L179 86Z"
+                        }
+                      />
+                    </svg>
+                    <b>
+                      Let's
+                      <br />
+                      collaborate!
+                    </b>
+                  </div>
+                </div>
+                <svg
+                  className={"hand h1 absolute"}
+                  viewBox={"0 0 120 90"}
+                  aria-hidden={"true"}
+                >
+                  <path pathLength={"1"} d={"M8 12C20 62 58 78 104 62"} />
+                  <path pathLength={"1"} d={"M84 48l22 13-16 20"} />
+                </svg>
+                <svg
+                  className={"hand h2 absolute"}
+                  viewBox={"0 0 90 100"}
+                  aria-hidden={"true"}
+                >
+                  <path pathLength={"1"} d={"M76 92C84 48 58 18 14 20"} />
+                  <path pathLength={"1"} d={"M32 4L13 20l17 18"} />
+                </svg>
+                <svg className={"spark s1 flex-none"}>
+                  <use href={"#spark"} />
+                </svg>
+                <svg className={"spark s2 flex-none"}>
+                  <use href={"#spark"} />
+                </svg>
+                <svg className={"spark s3 flex-none"}>
+                  <use href={"#spark"} />
+                </svg>
+                <span className={"doodle d1 absolute grid place-items-center"}>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-camera"} />
+                  </svg>
+                </span>
+                <span className={"doodle d2 absolute grid place-items-center"}>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-heart"} />
+                  </svg>
+                </span>
+                <span className={"doodle d3 absolute grid place-items-center"}>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-message-circle"} />
+                  </svg>
+                </span>
+              </div>
+              <p className={"ph-note"}>
+                Placeholder artwork, ready to swap for approved creator
+                photography.
+              </p>
+            </div>
           </div>
-          <div className={"win-bar bottom flex items-center rounded-[99px] justify-between"}><span className={"ghosted"}>Write a message</span><svg className={"ic flex-none"}><use href={"#i-send"} /></svg></div>
+        </section>
+
+        {/* MARQUEE */}
+        <div
+          className={"marquee relative overflow-hidden z-[3] mb-[-26px]"}
+          role={"img"}
+          aria-label={"Create, connect, collaborate, inspire, grow"}
+        >
+          <MarqueeContent />
         </div>
-        <div className={"over o-req absolute items-start left-[0]"}><span className={"note-ic grid place-items-center flex-none"}><svg className={"ic flex-none"}><use href={"#i-handshake"} /></svg></span><div><b>Collaboration request</b><span>Sample brand, Festive season launch</span><div className={"req-btns flex"}><span className={"mini-btn c-accept inline-flex justify-center items-center rounded-[99px]"}><u>Accept</u></span><span className={"mini-btn plain inline-flex justify-center items-center rounded-[99px]"}>Decline</span></div></div></div>
-        <svg className={"cursor absolute left-[0] top-[0] z-[5]"}><use href={"#cursor"} /></svg>
-      </div>
-    </article>
-    <p className={"ph-note center"}>Interface previews use sample data.</p>
-  </div>
-</section>
 
-{/* CAMPAIGN GALLERY */}
-<section className={"sec films"} id={"campaigns"}>
-  <div className={"wrap films-head w-full"}>
-    <h2>Made by creators. <span className={"ul relative"}>Loved<svg viewBox={"0 0 300 24"} preserveAspectRatio={"none"} aria-hidden={"true"}><path pathLength={"1"} d={"M4 15C52 5 98 6 146 12s96 7 150-4"} /></svg></span> by audiences.</h2>
-  </div>
-  <ul className={"film-row grid"} id={"films"}><FilmItems /></ul>
-  <p className={"wrap ph-note w-full"}>Placeholder films. Approved campaign videos drop into the same frames.</p>
-</section>
+        {/* STRIP (existing) */}
+        <section className={"strip"} aria-label={"What Ignite gives you"}>
+          <div className={"wrap strip-row w-full grid"}>
+            <div>
+              <h3>Creator discovery</h3>
+              <p>Find talent that fits your brand.</p>
+            </div>
+            <div>
+              <h3>Campaign workspace</h3>
+              <p>Manage collaborations in one place.</p>
+            </div>
+            <div>
+              <h3>Better connections</h3>
+              <p>Build relationships that last.</p>
+            </div>
+          </div>
+        </section>
 
-{/* FOR CREATORS */}
-<section className={"stagepink"} id={"creators"}>
-  <div className={"wrap cr-grid w-full grid items-center"}>
-    <div>
-      <p className={"pill yellow inline-flex items-center gap-[10px] rounded-[99px]"}>For the creators</p>
-      <h2>Your creativity deserves a bigger stage.</h2>
-      <p className={"lede"}>Showcase your work, connect with brands, discover opportunities and turn your creative passion into professional collaborations.</p>
-      <ul className={"ticks grid gap-[12px] max-w-[430px]"}>
-        <li><svg className={"spark flex-none"}><use href={"#spark"} /></svg>Build your creator profile</li>
-        <li><svg className={"spark flex-none"}><use href={"#spark"} /></svg>Discover brand campaigns</li>
-        <li><svg className={"spark flex-none"}><use href={"#spark"} /></svg>Apply for collaboration opportunities</li>
-        <li><svg className={"spark flex-none"}><use href={"#spark"} /></svg>Connect directly with companies</li>
-      </ul>
-      <a className={"btn yel inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=ugc_creator"}>Join as a creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-    </div>
-    <div className={"cr-art relative w-full max-w-[520px]"} role={"img"} aria-label={"A comedy creator on the mic. Placeholder artwork."}>
-      <div className={"arch absolute overflow-hidden"}></div>
-      <img src={"/assets/cut-comedy.webp"} alt={""} loading={"lazy"} />
-      <div className={"oppo absolute rounded-[20px] max-w-[210px]"}><span>Your next opportunity</span><b>Starts with a connection.</b></div>
-      <svg className={"hand h3 absolute"} viewBox={"0 0 120 90"} aria-hidden={"true"}><path pathLength={"1"} d={"M112 12C100 62 62 78 16 62"} /><path pathLength={"1"} d={"M36 48L14 61l16 20"} /></svg>
-    </div>
-  </div>
-</section>
+        {/* FEATURED CREATORS */}
+        <CreatorGallery />
 
-{/* STEPS */}
-<section className={"sec steps"} id={"how-it-works"}>
-  <div className={"wrap w-full"}>
-    <div className={"intro mid max-w-[820px]"}>
-      <p className={"pill yellow inline-flex items-center gap-[10px] rounded-[99px]"}>Simple by design</p>
-      <h2>Three steps. Better collaborations.</h2>
-      <p className={"lede"}>No complicated process. Just the right people coming together.</p>
-    </div>
-    <div className={"steps-wrap mt-[56px]"}>
-      <svg className={"trail step-trail w-full mb-[-26px]"} viewBox={"0 0 1200 120"} aria-hidden={"true"}><path d={"M56 108C120 6 380 6 464 108C530 6 790 6 873 108"} /><use href={"#spark"} className={"trail-spark"} width={"44"} height={"44"} /></svg>
-      <ol className={"step-row grid gap-[28px]"}>
-        <li className={"y"}><span className={"num absolute grid place-items-center left-[24px] top-[-32px] w-[62px] h-[62px]"}>1</span><svg className={"ic flex-none"}><use href={"#i-users"} /></svg><h3>Create your profile</h3><p>Join as a company or creator and build your professional profile.</p></li>
-        <li><span className={"num absolute grid place-items-center left-[24px] top-[-32px] w-[62px] h-[62px]"}>2</span><svg className={"ic flex-none"}><use href={"#i-target"} /></svg><h3>Find your match</h3><p>Discover creators or explore campaigns that interest you.</p></li>
-        <li className={"p"}><span className={"num absolute grid place-items-center left-[24px] top-[-32px] w-[62px] h-[62px]"}>3</span><svg className={"ic flex-none"}><use href={"#i-handshake"} /></svg><h3>Start collaborating</h3><p>Connect, communicate and bring creative ideas to life.</p></li>
-      </ol>
-    </div>
-  </div>
-</section>
+        {/* BRANDS */}
+        <section className={"brands"} aria-labelledby={"brandsH"}>
+          <div className={"wrap brands-row w-full grid items-center"}>
+            <h2 id={"brandsH"}>Good company to&nbsp;be&nbsp;in.</h2>
+            <PartnerLogos />
+          </div>
+        </section>
 
-{/* FINAL CTA */}
-<section className={"finale relative"} id={"join"}>
-  <div className={"wrap fin-in w-full relative text-center"}>
-    <figure className={"cut k1 absolute left-[0] top-[0]"}><img src={"/assets/cut-fashion.webp"} alt={""} loading={"lazy"} /></figure>
-    <figure className={"cut k2 absolute right-[0]"}><img src={"/assets/cut-travel.webp"} alt={""} loading={"lazy"} /></figure>
-    <figure className={"cut k3 absolute bottom-[0]"}><img src={"/assets/cut-beauty.webp"} alt={""} loading={"lazy"} /></figure>
-    <svg className={"spark f1 flex-none"}><use href={"#spark"} /></svg><svg className={"spark f2 flex-none"}><use href={"#spark"} /></svg><svg className={"spark f3 flex-none"}><use href={"#spark"} /></svg>
-    <p className={"pill inline-flex items-center gap-[10px] rounded-[99px]"}>The next move is yours</p>
-    <h2><span>Let's make</span> <span>something</span> <span>happen.</span></h2>
-    <p className={"lede"}>Great collaborations don't happen by accident. Find your people, share your ideas and make something worth talking about.</p>
-    <div className={"btns flex flex-wrap gap-[16px] mt-[28px]"}>
-      <a className={"btn lg inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=company"}>I'm a Brand <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-      <a className={"btn lg ghost inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register?role=ugc_creator"}>I'm a Creator <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-    </div>
-  </div>
-</section>
-</main>
+        {/* PLATFORM */}
+        <section className={"sec features"} id={"features"}>
+          <div className={"wrap w-full"}>
+            <div className={"intro max-w-[820px]"}>
+              <p
+                className={
+                  "pill yellow inline-flex items-center gap-[10px] rounded-[99px]"
+                }
+              >
+                What you can do
+              </p>
+              <h2>Everything starts with a connection.</h2>
+              <p className={"lede"}>
+                From finding the right talent to managing the final
+                collaboration, keep your creative workflow organised.
+              </p>
+            </div>
 
-<footer className={"foot"}>
-  <div className={"wrap w-full"}>
-    <div className={"foot-grid grid gap-[40px]"}>
-      <div>
-        <a className={"brand boxed inline-flex items-center gap-[13px] rounded-[16px] mb-[22px]"} href={"#top"} aria-label={"Ignite home"}><img src={"/assets/ignite-mark.png"} alt={""} width={"33"} height={"44"} /><span>ignite<i>.</i></span></a>
-        <p>Bringing brands and creators closer. Discover talent, build meaningful partnerships and make creative ideas happen with Ignite.</p>
-        <div className={"soc flex gap-[10px] mt-[22px]"}>
-          <a href={"https://instagram.com"} aria-label={"Instagram"}><svg className={"ic flex-none"}><use href={"#i-instagram"} /></svg></a>
-          <a href={"https://facebook.com"} aria-label={"Facebook"}><svg className={"ic flex-none"}><use href={"#i-facebook"} /></svg></a>
-          <a href={"https://linkedin.com"} aria-label={"LinkedIn"}><svg className={"ic flex-none"}><use href={"#i-linkedin"} /></svg></a>
-          <a href={"https://youtube.com"} aria-label={"YouTube"}><svg className={"ic flex-none"}><use href={"#i-youtube"} /></svg></a>
+            <article className={"feat grid items-center"}>
+              <div className={"feat-copy"}>
+                <p
+                  className={
+                    "pill inline-flex items-center gap-[10px] rounded-[99px]"
+                  }
+                >
+                  Creator discovery
+                </p>
+                <h3>Find the right creators for your brand.</h3>
+                <p>
+                  Explore influencers and UGC creators across social platforms.
+                  Find people whose audience, content and style align with your
+                  brand.
+                </p>
+                <a
+                  className={
+                    "link inline-flex items-center gap-[9px] min-h-[44px]"
+                  }
+                  href={"#how-it-works"}
+                >
+                  Explore the platform{" "}
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-arrow-up-right"} />
+                  </svg>
+                </a>
+              </div>
+              <div
+                className={"stage pinkish relative"}
+                data-demo={"discover"}
+                role={"img"}
+                aria-label={
+                  "Preview of creator discovery: searching, filtering by category and shortlisting a creator. Sample data."
+                }
+              >
+                <div
+                  className={
+                    "stage-arch absolute overflow-hidden top-[0] bottom-[0]"
+                  }
+                ></div>
+                <div className={"win w-disc absolute"}>
+                  <div className={"win-bar flex items-center rounded-[99px]"}>
+                    <svg className={"ic flex-none"}>
+                      <use href={"#i-search"} />
+                    </svg>
+                    <span
+                      className={"typed whitespace-nowrap overflow-hidden"}
+                      data-type={"Travel creators in Kathmandu"}
+                    ></span>
+                    <i className={"caret w-[2px]"}></i>
+                  </div>
+                  <div className={"chips flex flex-wrap"}>
+                    <span className={"chip c-filter rounded-[99px]"}>
+                      Travel
+                    </span>
+                    <span className={"chip rounded-[99px]"}>Instagram</span>
+                    <span className={"chip rounded-[99px]"}>Reels</span>
+                    <span className={"chip icon rounded-[99px]"}>
+                      <svg className={"ic flex-none"}>
+                        <use href={"#i-sliders-horizontal"} />
+                      </svg>
+                    </span>
+                  </div>
+                  <div className={"people-grid grid"}>
+                    <div className={"pcard dimmable relative"}>
+                      <img src={"/assets/avatar-food.webp"} alt={""} />
+                      <b>Food creator</b>
+                      <span>Instagram</span>
+                    </div>
+                    <div className={"pcard hit relative"}>
+                      <img src={"/assets/avatar-travel.webp"} alt={""} />
+                      <b>Travel creator</b>
+                      <span>YouTube</span>
+                      <em className={"short absolute grid place-items-center"}>
+                        <svg className={"ic flex-none"}>
+                          <use href={"#i-heart"} />
+                        </svg>
+                      </em>
+                    </div>
+                    <div className={"pcard dimmable relative"}>
+                      <img src={"/assets/avatar-beauty.webp"} alt={""} />
+                      <b>Beauty creator</b>
+                      <span>TikTok</span>
+                    </div>
+                  </div>
+                </div>
+                <div className={"over o-short absolute"}>
+                  <img src={"/assets/avatar-travel.webp"} alt={""} />
+                  <span>
+                    <b>Added to shortlist</b>Travel creator
+                  </span>
+                  <i className={"tick grid place-items-center"}>
+                    <svg className={"ic flex-none"}>
+                      <use href={"#i-check"} />
+                    </svg>
+                  </i>
+                </div>
+                <svg className={"cursor absolute left-[0] top-[0] z-[5]"}>
+                  <use href={"#cursor"} />
+                </svg>
+              </div>
+            </article>
+
+            <svg
+              className={"trail w-full"}
+              viewBox={"0 0 1200 150"}
+              aria-hidden={"true"}
+            >
+              <path d={"M905 8C905 92 760 74 600 74S295 60 295 142"} />
+              <use
+                href={"#spark"}
+                className={"trail-spark"}
+                width={"44"}
+                height={"44"}
+              />
+            </svg>
+
+            <article className={"feat flip grid items-center"}>
+              <div className={"feat-copy"}>
+                <p
+                  className={
+                    "pill inline-flex items-center gap-[10px] rounded-[99px]"
+                  }
+                >
+                  Campaign management
+                </p>
+                <h3>Turn creative ideas into campaigns.</h3>
+                <p>
+                  Create campaigns, receive applications, shortlist creators and
+                  manage collaborations without losing track of the details.
+                </p>
+                <a
+                  className={
+                    "link inline-flex items-center gap-[9px] min-h-[44px]"
+                  }
+                  href={"#how-it-works"}
+                >
+                  Explore the platform{" "}
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-arrow-up-right"} />
+                  </svg>
+                </a>
+              </div>
+              <div
+                className={"stage yellowish relative"}
+                data-demo={"campaign"}
+                role={"img"}
+                aria-label={
+                  "Preview of campaign creation: naming a campaign, choosing creator type and publishing it, then applications arriving. Sample data."
+                }
+              >
+                <div
+                  className={
+                    "stage-arch absolute overflow-hidden top-[0] bottom-[0]"
+                  }
+                ></div>
+                <div className={"win w-camp absolute"}>
+                  <div className={"win-title flex items-center"}>
+                    <b>New campaign</b>
+                    <span className={"state whitespace-nowrap rounded-[99px]"}>
+                      Draft
+                    </span>
+                  </div>
+                  <p className={"fl"}>Campaign name</p>
+                  <div className={"field flex items-center"}>
+                    <span
+                      className={"typed whitespace-nowrap overflow-hidden"}
+                      data-type={"Festive season launch"}
+                    ></span>
+                    <i className={"caret w-[2px]"}></i>
+                  </div>
+                  <p className={"fl"}>Who are you looking for?</p>
+                  <div className={"chips flex flex-wrap"}>
+                    <span className={"chip rounded-[99px]"}>Influencer</span>
+                    <span className={"chip c-ugc rounded-[99px]"}>
+                      UGC creator
+                    </span>
+                  </div>
+                  <p className={"fl"}>Deliverables</p>
+                  <div className={"deliv flex"}>
+                    <span>
+                      <svg className={"ic flex-none"}>
+                        <use href={"#i-play"} />
+                      </svg>
+                      Reel
+                    </span>
+                    <span>
+                      <svg className={"ic flex-none"}>
+                        <use href={"#i-camera"} />
+                      </svg>
+                      Photo set
+                    </span>
+                    <span className={"addd"}>
+                      <svg className={"ic flex-none"}>
+                        <use href={"#i-plus"} />
+                      </svg>
+                    </span>
+                  </div>
+                  <div
+                    className={
+                      "mini-btn c-publish inline-flex justify-center items-center rounded-[99px] flex"
+                    }
+                  >
+                    Publish campaign
+                  </div>
+                </div>
+                <div
+                  className={
+                    "over o-apps absolute flex-col items-start bottom-[0]"
+                  }
+                >
+                  <b>New applications</b>
+                  <div className={"stack flex"}>
+                    <img src={"/assets/avatar-lifestyle.webp"} alt={""} />
+                    <img src={"/assets/avatar-tech.webp"} alt={""} />
+                    <img src={"/assets/avatar-fashion.webp"} alt={""} />
+                  </div>
+                  <span className={"mini-link"}>Review</span>
+                </div>
+                <svg className={"cursor absolute left-[0] top-[0] z-[5]"}>
+                  <use href={"#cursor"} />
+                </svg>
+              </div>
+            </article>
+
+            <svg
+              className={"trail w-full"}
+              viewBox={"0 0 1200 150"}
+              aria-hidden={"true"}
+            >
+              <path d={"M295 8C295 92 440 74 600 74S905 60 905 142"} />
+              <use
+                href={"#spark"}
+                className={"trail-spark"}
+                width={"44"}
+                height={"44"}
+              />
+            </svg>
+
+            <article className={"feat grid items-center"}>
+              <div className={"feat-copy"}>
+                <p
+                  className={
+                    "pill inline-flex items-center gap-[10px] rounded-[99px]"
+                  }
+                >
+                  Communication
+                </p>
+                <h3>Keep every conversation moving.</h3>
+                <p>
+                  Stay connected with brands and creators. Keep discussions,
+                  updates and collaboration details together in one workspace.
+                </p>
+                <a
+                  className={
+                    "link inline-flex items-center gap-[9px] min-h-[44px]"
+                  }
+                  href={"#how-it-works"}
+                >
+                  Explore the platform{" "}
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-arrow-up-right"} />
+                  </svg>
+                </a>
+              </div>
+              <div
+                className={"stage bluish relative"}
+                data-demo={"chat"}
+                role={"img"}
+                aria-label={
+                  "Preview of messaging: a creator accepts a collaboration request and the conversation continues in chat. Sample data."
+                }
+              >
+                <div
+                  className={
+                    "stage-arch absolute overflow-hidden top-[0] bottom-[0]"
+                  }
+                ></div>
+                <div className={"win w-chat absolute"}>
+                  <div className={"win-title flex items-center"}>
+                    <img src={"/assets/avatar-beauty.webp"} alt={""} />
+                    <b>Beauty creator</b>
+                    <span className={"state whitespace-nowrap rounded-[99px]"}>
+                      Festive season launch
+                    </span>
+                  </div>
+                  <div className={"msgs flex flex-col"}>
+                    <p className={"m me"}>
+                      Hi! We loved your last video. Would you like to join our
+                      campaign?
+                    </p>
+                    <p className={"m them m2"}>
+                      Yes, I'm in. Can you share the brief?
+                    </p>
+                    <p className={"m me m3"}>Sending it here now.</p>
+                    <p className={"m them typing flex"}>
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                    </p>
+                  </div>
+                  <div
+                    className={
+                      "win-bar bottom flex items-center rounded-[99px] justify-between"
+                    }
+                  >
+                    <span className={"ghosted"}>Write a message</span>
+                    <svg className={"ic flex-none"}>
+                      <use href={"#i-send"} />
+                    </svg>
+                  </div>
+                </div>
+                <div className={"over o-req absolute items-start left-[0]"}>
+                  <span className={"note-ic grid place-items-center flex-none"}>
+                    <svg className={"ic flex-none"}>
+                      <use href={"#i-handshake"} />
+                    </svg>
+                  </span>
+                  <div>
+                    <b>Collaboration request</b>
+                    <span>Sample brand, Festive season launch</span>
+                    <div className={"req-btns flex"}>
+                      <span
+                        className={
+                          "mini-btn c-accept inline-flex justify-center items-center rounded-[99px]"
+                        }
+                      >
+                        <u>Accept</u>
+                      </span>
+                      <span
+                        className={
+                          "mini-btn plain inline-flex justify-center items-center rounded-[99px]"
+                        }
+                      >
+                        Decline
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <svg className={"cursor absolute left-[0] top-[0] z-[5]"}>
+                  <use href={"#cursor"} />
+                </svg>
+              </div>
+            </article>
+           
+          </div>
+        </section>
+
+        {/* CAMPAIGN GALLERY */}
+        <section className={"sec films"} id={"campaigns"}>
+          <div className={"wrap films-head w-full"}>
+            <h2>
+              Made by creators.{" "}
+              <span className={"ul relative"}>
+                Loved
+                <svg
+                  viewBox={"0 0 300 24"}
+                  preserveAspectRatio={"none"}
+                  aria-hidden={"true"}
+                >
+                  <path
+                    pathLength={"1"}
+                    d={"M4 15C52 5 98 6 146 12s96 7 150-4"}
+                  />
+                </svg>
+              </span>{" "}
+              by audiences.
+            </h2>
+          </div>
+          <ul className={"film-row grid"} id={"films"}>
+            <FilmItems />
+          </ul>
+          <p className={"wrap ph-note w-full"}>
+            Placeholder films. Approved campaign videos drop into the same
+            frames.
+          </p>
+        </section>
+
+        {/* FOR CREATORS */}
+        <section className={"stagepink"} id={"creators"}>
+          <div className={"wrap cr-grid w-full grid items-center"}>
+            <div>
+              <p
+                className={
+                  "pill yellow inline-flex items-center gap-[10px] rounded-[99px]"
+                }
+              >
+                For the creators
+              </p>
+              <h2>Your creativity deserves a bigger stage.</h2>
+              <p className={"lede"}>
+                Showcase your work, connect with brands, discover opportunities
+                and turn your creative passion into professional collaborations.
+              </p>
+              <ul className={"ticks grid gap-[12px] max-w-[430px]"}>
+                <li>
+                  <svg className={"spark flex-none"}>
+                    <use href={"#spark"} />
+                  </svg>
+                  Build your creator profile
+                </li>
+                <li>
+                  <svg className={"spark flex-none"}>
+                    <use href={"#spark"} />
+                  </svg>
+                  Discover brand campaigns
+                </li>
+                <li>
+                  <svg className={"spark flex-none"}>
+                    <use href={"#spark"} />
+                  </svg>
+                  Apply for collaboration opportunities
+                </li>
+                <li>
+                  <svg className={"spark flex-none"}>
+                    <use href={"#spark"} />
+                  </svg>
+                  Connect directly with companies
+                </li>
+              </ul>
+              <a
+                className={
+                  "btn yel inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"
+                }
+                href={"/register?role=ugc_creator"}
+              >
+                Join as a creator{" "}
+                <svg className={"ic flex-none"}>
+                  <use href={"#i-arrow-up-right"} />
+                </svg>
+              </a>
+            </div>
+            <div
+              className={"cr-art relative w-full max-w-[520px]"}
+              role={"img"}
+              aria-label={"A comedy creator on the mic. Placeholder artwork."}
+            >
+              <div className={"arch absolute overflow-hidden"}></div>
+              <img src={"/assets/cut-comedy.webp"} alt={""} loading={"lazy"} />
+              <div className={"oppo absolute rounded-[20px] max-w-[210px]"}>
+                <span>Your next opportunity</span>
+                <b>Starts with a connection.</b>
+              </div>
+              <svg
+                className={"hand h3 absolute"}
+                viewBox={"0 0 120 90"}
+                aria-hidden={"true"}
+              >
+                <path pathLength={"1"} d={"M112 12C100 62 62 78 16 62"} />
+                <path pathLength={"1"} d={"M36 48L14 61l16 20"} />
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        {/* STEPS */}
+        <section className={"sec steps"} id={"how-it-works"}>
+          <div className={"wrap w-full"}>
+            <div className={"intro mid max-w-[820px]"}>
+            
+              <h2>Three steps. Better collaborations.</h2>
+              <p className={"lede"}>
+                No complicated process. Just the right people coming together.
+              </p>
+            </div>
+            <div className={"steps-wrap mt-[56px]"}>
+              <svg
+                className={"trail step-trail w-full mb-[-26px]"}
+                viewBox={"0 0 1200 120"}
+                aria-hidden={"true"}
+              >
+                <path d={"M56 108C120 6 380 6 464 108C530 6 790 6 873 108"} />
+                <use
+                  href={"#spark"}
+                  className={"trail-spark"}
+                  width={"44"}
+                  height={"44"}
+                />
+              </svg>
+              <ol className={"step-row grid gap-[28px]"}>
+                <li className={"y"}>
+                  <span
+                    className={
+                      "num absolute grid place-items-center left-[24px] top-[-32px] w-[62px] h-[62px]"
+                    }
+                  >
+                    1
+                  </span>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-users"} />
+                  </svg>
+                  <h3>Create your profile</h3>
+                  <p>
+                    Join as a company or creator and build your professional
+                    profile.
+                  </p>
+                </li>
+                <li>
+                  <span
+                    className={
+                      "num absolute grid place-items-center left-[24px] top-[-32px] w-[62px] h-[62px]"
+                    }
+                  >
+                    2
+                  </span>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-target"} />
+                  </svg>
+                  <h3>Find your match</h3>
+                  <p>
+                    Discover creators or explore campaigns that interest you.
+                  </p>
+                </li>
+                <li className={"p"}>
+                  <span
+                    className={
+                      "num absolute grid place-items-center left-[24px] top-[-32px] w-[62px] h-[62px]"
+                    }
+                  >
+                    3
+                  </span>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-handshake"} />
+                  </svg>
+                  <h3>Start collaborating</h3>
+                  <p>Connect, communicate and bring creative ideas to life.</p>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* FINAL CTA */}
+        <section className={"finale relative"} id={"join"}>
+          <div className={"wrap fin-in w-full relative text-center"}>
+            <figure className={"cut k1 absolute left-[0] top-[0]"}>
+              <img src={"/assets/cut-fashion.webp"} alt={""} loading={"lazy"} />
+            </figure>
+            <figure className={"cut k2 absolute right-[0]"}>
+              <img src={"/assets/cut-travel.webp"} alt={""} loading={"lazy"} />
+            </figure>
+            <figure className={"cut k3 absolute bottom-[0]"}>
+              <img src={"/assets/cut-beauty.webp"} alt={""} loading={"lazy"} />
+            </figure>
+            <svg className={"spark f1 flex-none"}>
+              <use href={"#spark"} />
+            </svg>
+            <svg className={"spark f2 flex-none"}>
+              <use href={"#spark"} />
+            </svg>
+            <svg className={"spark f3 flex-none"}>
+              <use href={"#spark"} />
+            </svg>
+          
+            <h2>
+              <span>Let's make</span> <span>something</span>{" "}
+              <span>happen.</span>
+            </h2>
+            <p className={"lede"}>
+              Great collaborations don't happen by accident. Find your people,
+              share your ideas and make something worth talking about.
+            </p>
+            <div className={"btns flex flex-wrap gap-[16px] mt-[28px]"}>
+              <a
+                className={
+                  "btn lg inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"
+                }
+                href={"/register?role=company"}
+              >
+                I'm a Brand{" "}
+                <svg className={"ic flex-none"}>
+                  <use href={"#i-arrow-up-right"} />
+                </svg>
+              </a>
+              <a
+                className={
+                  "btn lg ghost inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"
+                }
+                href={"/register?role=ugc_creator"}
+              >
+                I'm a Creator{" "}
+                <svg className={"ic flex-none"}>
+                  <use href={"#i-arrow-up-right"} />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className={"foot"}>
+        <div className={"wrap w-full"}>
+          <div className={"foot-grid grid gap-[40px]"}>
+            <div>
+              <a
+                className={
+                  "brand boxed inline-flex items-center gap-[13px] rounded-[16px] mb-[22px]"
+                }
+                href={"#top"}
+                aria-label={"Ignite home"}
+              >
+                <img
+                  src={"/assets/ignite-mark.png"}
+                  alt={""}
+                  width={"33"}
+                  height={"44"}
+                />
+                <span>
+                  ignite<i>.</i>
+                </span>
+              </a>
+              <p>
+                Bringing brands and creators closer. Discover talent, build
+                meaningful partnerships and make creative ideas happen with
+                Ignite.
+              </p>
+              <div className={"soc flex gap-[10px] mt-[22px]"}>
+                <a href={"https://instagram.com"} aria-label={"Instagram"}>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-instagram"} />
+                  </svg>
+                </a>
+                <a href={"https://facebook.com"} aria-label={"Facebook"}>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-facebook"} />
+                  </svg>
+                </a>
+                <a href={"https://linkedin.com"} aria-label={"LinkedIn"}>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-linkedin"} />
+                  </svg>
+                </a>
+                <a href={"https://youtube.com"} aria-label={"YouTube"}>
+                  <svg className={"ic flex-none"}>
+                    <use href={"#i-youtube"} />
+                  </svg>
+                </a>
+              </div>
+            </div>
+            <nav aria-label={"Platform"}>
+              <h4>Legal</h4>
+                 <a href={"/privacy-terms"}>Privacy &amp; Terms</a>
+            </nav>
+            <nav aria-label={"Community"}>
+              <h4>Community</h4>
+              <a href={"#creators"}>For creators</a>
+              <a href={"/register?role=company"}>For companies</a>
+              <a href={"/register?role=ugc_creator"}>Join as creator</a>
+              <a href={"/login"}>Member login</a>
+            </nav>
+            <div className={"touch"}>
+              <h4>Get in touch</h4>
+              <a href={"mailto:info@adsdigital.com.np"}>
+                <svg className={"ic flex-none"}>
+                  <use href={"#i-mail"} />
+                </svg>
+                Contact our team
+              </a>
+              <p>
+                <svg className={"ic flex-none"}>
+                  <use href={"#i-map-pin"} />
+                </svg>
+                <a href="https://maps.app.goo.gl/6TGTwJi7fwsLnDeJ9">Triveni Square, Kathmandu Nepal</a>
+              </p>
+            </div>
+          </div>
+          <div
+            className={
+              "foot-cta flex items-center justify-between gap-[24px] rounded-[28px] mt-[56px]"
+            }
+          >
+            <div>
+              <h4>Have something creative in mind?</h4>
+              <p>Find the people who can bring your next idea to life.</p>
+            </div>
+            <a
+              className={
+                "btn yel inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"
+              }
+              href={"/register"}
+            >
+              Join Ignite{" "}
+              <svg className={"ic flex-none"}>
+                <use href={"#i-arrow-up-right"} />
+              </svg>
+            </a>
+          </div>
         </div>
-      </div>
-      <nav aria-label={"Platform"}><h4>Platform</h4><a href={"#features"}>Discover creators</a><a href={"#features"}>Campaign management</a><a href={"#features"}>Collaboration</a><a href={"#how-it-works"}>How it works</a></nav>
-      <nav aria-label={"Community"}><h4>Community</h4><a href={"#creators"}>For creators</a><a href={"/register?role=company"}>For companies</a><a href={"/register?role=ugc_creator"}>Join as creator</a><a href={"/login"}>Member login</a></nav>
-      <div className={"touch"}><h4>Get in touch</h4><a href={"mailto:info@adsdigital.com.np"}><svg className={"ic flex-none"}><use href={"#i-mail"} /></svg>Contact our team</a><p><svg className={"ic flex-none"}><use href={"#i-map-pin"} /></svg>Kathmandu, Nepal</p><a className={"gs"} href={"/register"}>Get started <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a></div>
-    </div>
-    <div className={"foot-cta flex items-center justify-between gap-[24px] rounded-[28px] mt-[56px]"}>
-      <div><h4>Have something creative in mind?</h4><p>Find the people who can bring your next idea to life.</p></div>
-      <a className={"btn yel inline-flex items-center justify-center whitespace-nowrap gap-[10px] min-h-[52px] rounded-[99px]"} href={"/register"}>Join Ignite <svg className={"ic flex-none"}><use href={"#i-arrow-up-right"} /></svg></a>
-    </div>
-  </div>
-  <div className={"wordmark flex justify-center pointer-events-none"} aria-hidden={"true"}><span className={"wm whitespace-nowrap"}><span className={"wm-i relative"}>&#305;<svg className={"spark flex-none"}><use href={"#spark"} /></svg></span>gnite<i>.</i></span></div>
-  <div className={"foot-end relative"}><div className={"wrap w-full"}><p>&copy; 2026 Ignite. All rights reserved.</p><button type={"button"} id={"calm"} aria-pressed={"false"}>Pause animations</button><p>Powered by Ads Digital Pvt. Ltd. &middot; Made in Nepal &#127475;&#127477;</p></div></div>
-</footer>
+       
+        <div className={"foot-end mt-5 relative"}>
+          <div className={"wrap w-full"}>
+            <p>&copy; 2026 Ignite. All rights reserved.</p>
 
-<dialog id={"viewer"} aria-labelledby={"viewerT"}><button type={"button"} className={"round grid place-items-center w-[52px] h-[52px]"} aria-label={"Close"}><svg className={"ic flex-none"}><use href={"#i-x"} /></svg></button><video playsInline loop muted controls></video><p id={"viewerT"}></p></dialog>
+            <p>
+              Powered by Ads Digital Pvt. Ltd. &middot; Made in Nepal
+              &#127475;&#127477;
+            </p>
+          </div>
+        </div>
+      </footer>
 
-
+      <dialog id={"viewer"} aria-labelledby={"viewerT"}>
+        <button
+          type={"button"}
+          className={"round grid place-items-center w-[52px] h-[52px]"}
+          aria-label={"Close"}
+        >
+          <svg className={"ic flex-none"}>
+            <use href={"#i-x"} />
+          </svg>
+        </button>
+        <video playsInline loop muted controls></video>
+        <p id={"viewerT"}></p>
+      </dialog>
     </>
   );
 }
